@@ -7,7 +7,7 @@ import { useBranding } from "../branding";
 export default function LoginPage({ onSignedIn }: { onSignedIn: (user: SessionUser) => void }) {
   const { t, locale, setLocale, locales } = useI18n();
   const { companyName, logo } = useBranding();
-  const [username, setUsername] = useState(() => { try { return localStorage.getItem("dbrepairs.lastUsername") || ""; } catch { return ""; } });
+  const [username, setUsername] = useState(() => { try { return localStorage.getItem("wirehead-erp.lastUsername") || ""; } catch { return ""; } });
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -20,7 +20,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: (user: SessionUs
     try {
       const result = await login(username.trim(), password);
       if (result.status === "ok") {
-        try { localStorage.setItem("dbrepairs.lastUsername", username.trim()); } catch { /* not remembered */ }
+        try { localStorage.setItem("wirehead-erp.lastUsername", username.trim()); } catch { /* not remembered */ }
         setPassword("");
         onSignedIn(result.user);
         return;

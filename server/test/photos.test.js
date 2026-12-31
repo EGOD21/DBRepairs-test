@@ -35,7 +35,7 @@ test("prune requests are validated", () => {
 });
 
 test("the photo store writes, finds and removes files in its own folder", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "dbrepairs-photos-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "wirehead-erp-photos-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const store = createPhotoStore(path.join(dir, "photos"));
   assert.equal(await store.available(), true);

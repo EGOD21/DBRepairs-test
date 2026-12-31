@@ -93,7 +93,7 @@ export function createMessenger(pool, { smtp, sms, readSettings, log }) {
     if (!subscriptions.length) return;
     const keys = await vapid();
     const settings = await readSettings(["office.email"]);
-    const subject = `mailto:${settings["office.email"] || "admin@dbrepairs.invalid"}`;
+    const subject = `mailto:${settings["office.email"] || "admin@wirehead-erp.invalid"}`;
     await Promise.all(subscriptions.map(async (subscription) => {
       try {
         const result = await sendPush(subscription, payload, { ...keys, subject });
@@ -160,7 +160,7 @@ export function createMessenger(pool, { smtp, sms, readSettings, log }) {
     const values = {
       name: repair.name.split(/\s+/)[0], customer: repair.name, number: repair.repair_number,
       device: [repair.brand, repair.model].filter(Boolean).join(" ") || repair.device_type || "device",
-      company: settings["office.companyName"] || "DBRepairs",
+      company: settings["office.companyName"] || "wirehead-erp",
       statusLine: link ? `\n\nTrack it here: ${link}` : "", statusLink: link ?? "",
       balanceLine: repair.balance > 0 ? `\n\nBalance due: ${repair.balance.toFixed(2)}${settings["billing.currency"] ? ` ${settings["billing.currency"]}` : ""}` : "",
     };
@@ -244,7 +244,7 @@ export function registerMessagingRoutes(app, pool, { messenger, smtp, sms, requi
   app.post("/api/push/test", async (request) => {
     const count = (await pool.query("SELECT COUNT(*)::integer n FROM push_subscriptions WHERE user_id=$1", [request.user.id])).rows[0].n;
     if (!count) throw new ValidationError("This account has no devices with notifications turned on");
-    await messenger.pushToUsers([request.user.id], { title: "DBRepairs", body: "Notifications are working.", url: "/" });
+    await messenger.pushToUsers([request.user.id], { title: "wirehead-erp", body: "Notifications are working.", url: "/" });
     return { devices: count };
   });
 
@@ -269,7 +269,7 @@ export function registerMessagingRoutes(app, pool, { messenger, smtp, sms, requi
     const words = STATUS_WORDS[settings["status.language"]] ?? STATUS_WORDS.en;
     const date = (value) => new Date(value).toLocaleDateString(settings["status.language"] || "en", { day: "numeric", month: "short", year: "numeric" });
     const balance = Math.max(0, repair.invoiced - repair.paid);
-    const company = settings["office.companyName"] || "DBRepairs";
+    const company = settings["office.companyName"] || "wirehead-erp";
     const logo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(settings["office.logoDataUrl"]) ? settings["office.logoDataUrl"] : "";
     const contact = [settings["office.phone"], settings["office.email"], settings["office.website"]].filter(Boolean);
     const device = [repair.brand, repair.model].filter(Boolean).join(" ") || repair.device_type || "";

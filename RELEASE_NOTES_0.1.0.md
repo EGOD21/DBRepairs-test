@@ -1,8 +1,8 @@
-# DBRepairs 0.1.0
+# wirehead-erp 0.1.0
 
-First public release of DBRepairs.
+First public release of wirehead-erp.
 
-DBRepairs is a lightweight open-source repair-shop manager designed for practical workshop and service-centre workflows.
+wirehead-erp is a lightweight open-source repair-shop manager designed for practical workshop and service-centre workflows.
 
 ## Included in 0.1.0
 
@@ -62,19 +62,19 @@ DBRepairs is a lightweight open-source repair-shop manager designed for practica
 
 This release provides:
 
-- `DBRepairs_0.1.0_amd64.deb`
-- `DBRepairs-0.1.0-1.x86_64.rpm`
+- `wirehead-erp_0.1.0_amd64.deb`
+- `wirehead-erp-0.1.0-1.x86_64.rpm`
 
 ### Debian / Ubuntu
 
 ```bash
-sudo apt install ./DBRepairs_0.1.0_amd64.deb
+sudo apt install ./wirehead-erp_0.1.0_amd64.deb
 ```
 
 ### Fedora / RHEL compatible distributions
 
 ```bash
-sudo dnf install ./DBRepairs-0.1.0-1.x86_64.rpm
+sudo dnf install ./wirehead-erp-0.1.0-1.x86_64.rpm
 ```
 
 ## Notes

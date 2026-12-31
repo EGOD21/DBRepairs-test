@@ -50,8 +50,8 @@ export default function PhotoPrint({ photos, data, office, onClose }: Props) {
           <section className="print-sheet photo-sheet" key={pageIndex}>
             <header className="photo-sheet-head">
               <div className="slip-brand-wrap">
-                <img src={office.logoDataUrl || "/dbrepairs-icon.png"} alt="" />
-                <div><strong>{office.companyName || "DBRepairs"}</strong><span>{t("photos.title")} · {data.repairNumber}</span></div>
+                <img src={office.logoDataUrl || "/wirehead-erp-icon.png"} alt="" />
+                <div><strong>{office.companyName || "wirehead-erp"}</strong><span>{t("photos.title")} · {data.repairNumber}</span></div>
               </div>
               <div className="photo-sheet-meta">
                 <strong>{data.customerName}</strong>

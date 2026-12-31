@@ -1,4 +1,4 @@
-# DBRepairs 0.7.0
+# wirehead-erp 0.7.0
 
 Everything below is in the **server edition** (Docker / TrueNAS). The desktop app is unchanged. Features that need an outside service (email, SMS, the public status page, off-site backups) stay off until you set them up; see *Optional features* in `docker/README.md`.
 
@@ -16,7 +16,7 @@ Everything below is in the **server edition** (Docker / TrueNAS). The desktop ap
 - **Contracts** with a monthly fee, included hours and an overage rate. A usage meter shows hours used this month.
 - **Monthly invoices are created automatically** for each contract, including overage hours.
 - **SLA targets:** response and resolution times by priority. Repairs show a countdown badge, the dashboard lists repairs at risk, and staff get a phone notification before a deadline is missed.
-- **Recurring maintenance:** for example "Server health check, every 3 months". DBRepairs opens the repair on the due date and assigns it.
+- **Recurring maintenance:** for example "Server health check, every 3 months". wirehead-erp opens the repair on the due date and assigns it.
 - **Reports:** revenue, hours, technician workload, turnaround and top customers, with charts. **CSV export** of invoices, payments and time in QuickBooks, Xero or plain format.
 
 ## Client records

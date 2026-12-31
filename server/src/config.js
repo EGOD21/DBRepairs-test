@@ -24,13 +24,13 @@ export function loadConfig(env = process.env) {
     throw new Error("DATABASE_URL or PGHOST, PGDATABASE, PGUSER and PGPASSWORD are required");
   }
   if (database.password && isPlaceholder(database.password)) {
-    throw new Error("The database password is still the example value. Set a unique password before starting DBRepairs");
+    throw new Error("The database password is still the example value. Set a unique password before starting wirehead-erp");
   }
 
-  const password = env.DBREPAIRS_PASSWORD ?? "";
-  if (password.length < 8) throw new Error("DBREPAIRS_PASSWORD is required and must be at least 8 characters long");
+  const password = env.WIREHEAD_ERP_PASSWORD ?? env.DBREPAIRS_PASSWORD ?? "";
+  if (password.length < 8) throw new Error("WIREHEAD_ERP_PASSWORD is required and must be at least 8 characters long");
   if (isPlaceholder(password)) {
-    throw new Error("DBREPAIRS_PASSWORD is still the example value. Set a unique password before starting DBRepairs");
+    throw new Error("WIREHEAD_ERP_PASSWORD is still the example value. Set a unique password before starting wirehead-erp");
   }
 
   return {

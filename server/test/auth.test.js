@@ -27,9 +27,9 @@ test("sessions are rejected after tampering or a password change", () => {
 });
 
 test("cookies are read by name", () => {
-  assert.equal(readCookie("a=1; dbrepairs_session=abc.def.ghi; b=2", "dbrepairs_session"), "abc.def.ghi");
-  assert.equal(readCookie("other=1", "dbrepairs_session"), undefined);
-  assert.equal(readCookie(undefined, "dbrepairs_session"), undefined);
+  assert.equal(readCookie("a=1; wirehead-erp_session=abc.def.ghi; b=2", "wirehead-erp_session"), "abc.def.ghi");
+  assert.equal(readCookie("other=1", "wirehead-erp_session"), undefined);
+  assert.equal(readCookie(undefined, "wirehead-erp_session"), undefined);
 });
 
 test("login limiter blocks repeated failures until the window passes", () => {

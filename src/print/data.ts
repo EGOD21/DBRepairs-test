@@ -28,7 +28,7 @@ export function toPrintData(repair: Repair): RepairPrintData {
 }
 
 // When a repair is created, the detail page opens its ticket and the print dialog.
-const pendingKey = "dbrepairs.pendingPrint";
+const pendingKey = "wirehead-erp.pendingPrint";
 
 export function queueAutoPrint(repairId: number, kind: TicketKind) {
   try { sessionStorage.setItem(pendingKey, JSON.stringify({ repairId, kind })); } catch { /* printing just won't open automatically */ }

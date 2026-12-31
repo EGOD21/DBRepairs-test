@@ -100,9 +100,9 @@ function fold(line) {
 }
 
 export function toIcs(appointments, calendarName) {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DBRepairs//Schedule//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${icsText(calendarName)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//wirehead-erp//Schedule//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${icsText(calendarName)}`];
   for (const a of appointments) {
-    lines.push("BEGIN:VEVENT", `UID:appointment-${a.id}@dbrepairs`, `DTSTAMP:${icsTime(a.updated_at ?? a.created_at ?? new Date().toISOString())}`);
+    lines.push("BEGIN:VEVENT", `UID:appointment-${a.id}@wirehead-erp`, `DTSTAMP:${icsTime(a.updated_at ?? a.created_at ?? new Date().toISOString())}`);
     if (a.all_day) {
       const end = new Date(a.ends_at);
       end.setUTCDate(end.getUTCDate() + 1);
@@ -393,6 +393,6 @@ export function registerShopFloorRoutes(app, pool, { requireAdmin, readSettings 
       ORDER BY a.starts_at LIMIT 2000`, [user.id])).rows;
     const settings = await readSettings(["office.companyName"]);
     return reply.header("Content-Type", "text/calendar; charset=utf-8").header("Cache-Control", "no-cache")
-      .send(toIcs(rows, `${settings["office.companyName"] || "DBRepairs"} — ${user.display_name}`));
+      .send(toIcs(rows, `${settings["office.companyName"] || "wirehead-erp"} — ${user.display_name}`));
   });
 }

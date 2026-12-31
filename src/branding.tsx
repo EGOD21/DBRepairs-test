@@ -11,7 +11,7 @@ type BrandingValue = {
   previewTheme: (theme: Theme | null) => void;
 };
 
-const defaultLogo = "/dbrepairs-icon-square.png";
+const defaultLogo = "/wirehead-erp-icon-square.png";
 const BrandingContext = createContext<BrandingValue | null>(null);
 
 function setFavicon(url: string) {
@@ -43,7 +43,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   const savedTheme = useMemo(() => parseTheme(branding["ui.theme"]), [branding]);
   const theme = preview ?? savedTheme;
-  const companyName = branding["office.companyName"].trim() || "DBRepairs";
+  const companyName = branding["office.companyName"].trim() || "wirehead-erp";
   const logo = branding["office.logoDataUrl"] || defaultLogo;
 
   useEffect(() => {

@@ -36,8 +36,8 @@ export default function WipeCertificate({ wipe, office, statement, onClose }: { 
       <div className="print-stage">
         <section className="print-sheet certificate-sheet">
           <header className="invoice-head">
-            <div className="invoice-brand"><img src={office.logoDataUrl || "/dbrepairs-icon.png"} alt="" />
-              <div><strong>{office.companyName || "DBRepairs"}</strong>{[office.address, office.phone, office.email, office.website].filter(Boolean).map((line) => <span key={line}>{line}</span>)}</div></div>
+            <div className="invoice-brand"><img src={office.logoDataUrl || "/wirehead-erp-icon.png"} alt="" />
+              <div><strong>{office.companyName || "wirehead-erp"}</strong>{[office.address, office.phone, office.email, office.website].filter(Boolean).map((line) => <span key={line}>{line}</span>)}</div></div>
             <div className="certificate-number"><span className="invoice-label">{t("wipe.certificate")}</span><strong>{wipe.certificate_number}</strong>
               <div style={{ width: "50mm", height: "9mm" }}><Barcode value={wipe.certificate_number} /></div></div>
           </header>

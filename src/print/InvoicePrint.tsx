@@ -42,8 +42,8 @@ export default function InvoicePrint({ doc, office, taxLabel, paymentInstruction
         <section className="print-sheet invoice-sheet">
           <header className="invoice-head">
             <div className="invoice-brand">
-              <img src={office.logoDataUrl || "/dbrepairs-icon.png"} alt="" />
-              <div><strong>{office.companyName || "DBRepairs"}</strong>{contact.map((line) => <span key={line}>{line}</span>)}
+              <img src={office.logoDataUrl || "/wirehead-erp-icon.png"} alt="" />
+              <div><strong>{office.companyName || "wirehead-erp"}</strong>{contact.map((line) => <span key={line}>{line}</span>)}
                 {office.taxNumber && <span>{t("settings.taxNumber")}: {office.taxNumber}</span>}</div>
             </div>
             <div className="invoice-title">

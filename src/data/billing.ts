@@ -91,7 +91,7 @@ export const stopTimer = (description?: string) => api<TimeEntry>("/timer/stop",
 export const discardTimer = () => api<void>("/timer", { method: "DELETE" });
 
 /** Tells the app shell the timer changed, so the timer chip updates at once. */
-export const timerChangedEvent = "dbrepairs:timer";
+export const timerChangedEvent = "wirehead-erp:timer";
 export const announceTimer = () => window.dispatchEvent(new Event(timerChangedEvent));
 
 export type ActivityEntry = {

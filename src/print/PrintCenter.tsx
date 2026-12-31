@@ -20,7 +20,7 @@ const mmPerPixel = 25.4 / 96;
 function usePageSize(size: string) {
   useEffect(() => {
     const style = document.createElement("style");
-    style.id = "dbrepairs-page-size";
+    style.id = "wirehead-erp-page-size";
     style.textContent = `@media print { @page { size: ${size}; margin: 0; } }`;
     document.head.appendChild(style);
     return () => style.remove();
@@ -117,8 +117,8 @@ function IntakeHalf({ title, data, office, shopCopy = false }: { title: string; 
     <article className="repair-slip">
       <div className="slip-head">
         <div className="slip-brand-wrap">
-          <img src={office.logoDataUrl || "/dbrepairs-icon.png"} alt="" />
-          <div><strong className="slip-brand">{office.companyName || "DBRepairs"}</strong>{contact && <small className="slip-company-details">{contact}</small>}<span className="slip-label">{title}</span></div>
+          <img src={office.logoDataUrl || "/wirehead-erp-icon.png"} alt="" />
+          <div><strong className="slip-brand">{office.companyName || "wirehead-erp"}</strong>{contact && <small className="slip-company-details">{contact}</small>}<span className="slip-label">{title}</span></div>
         </div>
         <div className="slip-number"><span className="slip-label">{t("print.repairNumber")}</span><strong>{data.repairNumber}</strong><div style={{ width: "42mm", height: "8mm" }}><Barcode value={data.repairNumber} /></div></div>
       </div>
@@ -154,7 +154,7 @@ function DeviceLabel({ data, office, width, height }: { data: RepairPrintData; o
   const large = height >= 45;
   return (
     <section className={`print-sheet ticket-label${large ? " large" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
-      <div className="label-top"><span className="label-number">{data.repairNumber}</span><span className="label-company">{office.companyName || "DBRepairs"}</span></div>
+      <div className="label-top"><span className="label-number">{data.repairNumber}</span><span className="label-company">{office.companyName || "wirehead-erp"}</span></div>
       <div className="label-lines">
         <div><strong>{data.customerName}</strong>{data.phone ? ` · ${data.phone}` : ""}</div>
         <div>{deviceText(data)}</div>
@@ -175,7 +175,7 @@ function Receipt({ data, office, sheetRef }: ReceiptProps) {
     <section className="print-sheet ticket-receipt" ref={sheetRef}>
       <div className="receipt-head">
         {office.logoDataUrl && <img src={office.logoDataUrl} alt="" />}
-        <strong>{office.companyName || "DBRepairs"}</strong>
+        <strong>{office.companyName || "wirehead-erp"}</strong>
         {[office.address, office.phone, office.email, office.website].filter(Boolean).map((line) => <span key={line}>{line}</span>)}
       </div>
       <hr />

@@ -1,3 +1,3 @@
 fn main() {
-    dbrepairs_lib::run();
+    wirehead_erp_lib::run();
 }

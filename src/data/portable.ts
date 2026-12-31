@@ -4,7 +4,7 @@ import { getDatabase } from "./database";
 import { isServerMode } from "./runtime";
 
 export type PortableBackup = {
-  format: "dbrepairs-portable";
+  format: "wirehead-erp-portable" | "dbrepairs-portable";
   version: 1 | 2;
   createdAt: string;
   sourceEngine: "sqlite" | "postgresql";
@@ -24,17 +24,17 @@ export function parsePortableBackup(text: string): PortableBackup {
   if (!value || typeof value !== "object") throw new Error("Invalid backup");
   const archive = value as Partial<PortableBackup>;
   const data = archive.data;
-  if (archive.format !== "dbrepairs-portable" || (archive.version !== 1 && archive.version !== 2) || !data ||
+  if ((archive.format !== "wirehead-erp-portable" && archive.format !== "dbrepairs-portable") || (archive.version !== 1 && archive.version !== 2) || !data ||
       !Array.isArray(data.settings) || !Array.isArray(data.statuses) || !data.statuses.length ||
       !Array.isArray(data.customers) || !Array.isArray(data.repairs) || !Array.isArray(data.history) ||
       (data.parts !== undefined && !Array.isArray(data.parts))) {
-    throw new Error("Unsupported or incomplete DBRepairs portable backup");
+    throw new Error("Unsupported or incomplete wirehead-erp portable backup");
   }
   return archive as PortableBackup;
 }
 
 function filename() {
-  return `DBRepairs-portable-${new Date().toISOString().replace(/[:.]/g,"-")}.dbrepairs`;
+  return `wirehead-erp-portable-${new Date().toISOString().replace(/[:.]/g,"-")}.wirehead-erp`;
 }
 
 export async function exportPortableBackup(): Promise<string> {
@@ -52,7 +52,7 @@ export async function exportPortableBackup(): Promise<string> {
     db.select<Record<string,unknown>[]>("SELECT id,repair_id,name,part_number,supplier,url,quantity,unit_cost,status,notes,ordered_at,received_at,created_at,updated_at FROM repair_parts ORDER BY id"),
   ]);
   // SQLite stores booleans as 0/1; the archive format uses true/false.
-  const archive:PortableBackup={format:"dbrepairs-portable",version:2,createdAt:new Date().toISOString(),sourceEngine:"sqlite",data:{
+  const archive:PortableBackup={format:"wirehead-erp-portable",version:2,createdAt:new Date().toISOString(),sourceEngine:"sqlite",data:{
     settings,
     statuses:statuses.map(row=>({...row,active:Boolean(row.active)})),
     customers:customers.map(row=>({...row,is_retainer:Boolean(row.is_retainer)})),

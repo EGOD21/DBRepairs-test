@@ -1,4 +1,4 @@
-# DBRepairs 0.4.0
+# wirehead-erp 0.4.0
 
 A redesigned interface plus the features an electronics repair shop needs every day.
 
@@ -32,7 +32,7 @@ A redesigned interface plus the features an electronics repair shop needs every 
 
 ## Server edition
 
-- Personal sign-ins with admin and tech roles (Settings → Team). The `admin` account uses `DBREPAIRS_PASSWORD`.
+- Personal sign-ins with admin and tech roles (Settings → Team). The `admin` account uses `WIREHEAD_ERP_PASSWORD`.
 - Team chat: one channel with tags, open-question tracking, attachments, and clickable links and repair numbers.
 - Dashboard cards for overdue repairs and parts to order.
 

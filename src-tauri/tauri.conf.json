@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DBRepairs",
+  "productName": "wirehead-erp",
   "version": "0.7.0",
-  "identifier": "com.dbrepairs.app",
+  "identifier": "com.wirehead-erp.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "DBRepairs",
+        "title": "wirehead-erp",
         "width": 1180,
         "height": 760,
         "minWidth": 850,

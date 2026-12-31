@@ -110,7 +110,7 @@ export function registerReportRoutes(app, pool, { requireAdmin }) {
     } else {
       return reply.code(404).send({ error: "Not found" });
     }
-    const name = `DBRepairs-${kind.replace(".csv", "")}-${from}-to-${to}${format === "plain" ? "" : `-${format}`}.csv`;
+    const name = `wirehead-erp-${kind.replace(".csv", "")}-${from}-to-${to}${format === "plain" ? "" : `-${format}`}.csv`;
     return reply.header("Content-Type", "text/csv; charset=utf-8").header("Content-Disposition", `attachment; filename="${name}"`).send(`﻿${csv}`);
   });
 }

@@ -1,10 +1,10 @@
-# DBRepairs 0.5.0
+# wirehead-erp 0.5.0
 
-DBRepairs now works like an app on phones and tablets.
+wirehead-erp now works like an app on phones and tablets.
 
 ## Install as an app (server edition)
 
-- Add DBRepairs to the home screen on iPhone, iPad, Android or a computer. It opens full screen, without browser bars.
+- Add wirehead-erp to the home screen on iPhone, iPad, Android or a computer. It opens full screen, without browser bars.
 - The app icon is the shop logo. Icons are drawn from the logo when it is saved, including a padded "maskable" icon for Android and a solid-background icon for iOS. Logos saved before this version get icons the first time an admin opens Settings.
 - The app name and status-bar color follow the company name and theme.
 - A service worker caches the app's screens and styles, so it opens quickly. Customer data is never cached on the device.

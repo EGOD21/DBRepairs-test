@@ -151,7 +151,7 @@ export default function StorageSettings() {
       <div className="storage-block">
         <h3>{t("storage.backupTitle")}</h3>
         <p className="hint">{t("storage.backupHint")}</p>
-        <pre className="code-block">docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/dbrepairs-photos.tgz -C /photos .</pre>
+        <pre className="code-block">docker run --rm -v wirehead-erp_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/wirehead-erp-photos.tgz -C /photos .</pre>
       </div>
 
       {viewing && <PhotoLightbox readOnly photos={viewing.photos} index={viewing.index} onIndex={(index) => setViewing({ ...viewing, index })} onClose={() => setViewing(null)} />}

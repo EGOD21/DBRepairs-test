@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadConfig } from "../src/config.js";
 
-const login = { DBREPAIRS_PASSWORD: "counter-password" };
+const login = { WIREHEAD_ERP_PASSWORD: "counter-password" };
 
 test("configuration requires a database URL", () => {
   assert.throws(() => loadConfig({ ...login }), /DATABASE_URL or PGHOST/);
@@ -25,12 +25,12 @@ test("configuration accepts separate PostgreSQL variables", () => {
 });
 
 test("configuration requires a login password of at least 8 characters", () => {
-  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test" }), /DBREPAIRS_PASSWORD is required/);
-  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test", DBREPAIRS_PASSWORD: "short" }), /at least 8/);
+  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test" }), /WIREHEAD_ERP_PASSWORD is required/);
+  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test", WIREHEAD_ERP_PASSWORD: "short" }), /at least 8/);
 });
 
 test("configuration refuses the example passwords", () => {
-  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test", DBREPAIRS_PASSWORD: "CHANGE-THIS-LOGIN-PASSWORD" }), /example value/);
+  assert.throws(() => loadConfig({ DATABASE_URL: "postgres://db/test", WIREHEAD_ERP_PASSWORD: "CHANGE-THIS-LOGIN-PASSWORD" }), /example value/);
   assert.throws(() => loadConfig({ PGHOST: "db", PGDATABASE: "d", PGUSER: "u", PGPASSWORD: "CHANGE-THIS-APP-PASSWORD", ...login }), /example value/);
   assert.throws(() => loadConfig({ PGHOST: "db", PGDATABASE: "d", PGUSER: "u", PGPASSWORD: "replace-with-a-long-random-password", ...login }), /example value/);
 });

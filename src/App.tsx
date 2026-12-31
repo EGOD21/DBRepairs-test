@@ -58,7 +58,7 @@ export default function App() {
   );
 }
 
-const collapsedKey = "dbrepairs.sidebarCollapsed";
+const collapsedKey = "wirehead-erp.sidebarCollapsed";
 
 function readCollapsed() {
   try { return localStorage.getItem(collapsedKey) === "true"; } catch { return false; }
@@ -123,7 +123,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
       <aside className="sidebar">
         <div className="sidebar-brand" title={companyName}>
           <img src={logo} alt="" />
-          <div className="sidebar-brand-text"><strong>{companyName}</strong><span>DBRepairs {__APP_VERSION__}</span></div>
+          <div className="sidebar-brand-text"><strong>{companyName}</strong><span>wirehead-erp {__APP_VERSION__}</span></div>
         </div>
         <nav className="sidebar-nav" aria-label={t("nav.main")}>
           {links.map((link) => (

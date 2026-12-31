@@ -18,7 +18,7 @@ export const deleteMessage = (id: number) => api<void>(`/chat/messages/${id}`, {
 export const unreadCount = (after: number) => api<{ count: number; latest: number }>(`/chat/unread?after=${after}`);
 export const attachmentUrl = (id: number, download = false) => `/api/chat/attachments/${id}${download ? "?download=1" : ""}`;
 
-const lastSeenKey = "dbrepairs.chatLastSeen";
+const lastSeenKey = "wirehead-erp.chatLastSeen";
 export function getLastSeen(): number {
   try { return Number(localStorage.getItem(lastSeenKey)) || 0; } catch { return 0; }
 }

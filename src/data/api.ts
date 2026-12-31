@@ -1,5 +1,5 @@
 const apiRoot = "/api";
-export const unauthorizedEvent = "dbrepairs:unauthorized";
+export const unauthorizedEvent = "wirehead-erp:unauthorized";
 
 async function responseError(response: Response) {
   try {
@@ -68,7 +68,7 @@ export async function downloadApiFile(path: string): Promise<string> {
   const response = await fetch(`${apiRoot}${path}`);
   await ensureOk(response);
   const disposition = response.headers.get("Content-Disposition") || "";
-  const filename = disposition.match(/filename=([^;]+)/i)?.[1]?.replace(/^"|"$/g, "") || "DBRepairs-backup.dump";
+  const filename = disposition.match(/filename=([^;]+)/i)?.[1]?.replace(/^"|"$/g, "") || "wirehead-erp-backup.dump";
   downloadBlob(await response.blob(), filename);
   return filename;
 }
