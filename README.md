@@ -1,5 +1,10 @@
 # wirehead-erp
 
+> [!WARNING]
+> **Keep the Docker Compose project name `dbrepairs`.** The product is wirehead-erp. A different project name creates separate volumes and can leave the shop looking empty and backups reading the wrong data. Keep the existing stack, database credentials, mounts and backup destination. Never override the project name with `-p wirehead-erp` or a different `COMPOSE_PROJECT_NAME`.
+>
+> **Keep MCP off the shop address.** Never route `/mcp` through the shop hostname, its Tailscale Serve configuration or customer-facing proxies. Use stdio until the deployment operator supplies a separate private address restricted to agent hosts. Keep the HTTP bridge on loopback behind that private endpoint and retain bearer authentication.
+
 [Agent control and upgrade instructions](mcp/README.md) · Read before upgrading an existing installation.
 
 Derived from DBRepairs under GPL-3.0. Modified by the wirehead-erp project on 2026-12-30.

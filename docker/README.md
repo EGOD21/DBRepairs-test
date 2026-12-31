@@ -1,5 +1,10 @@
 # wirehead-erp Server / Docker
 
+> [!WARNING]
+> **Keep the Docker Compose project name `dbrepairs`.** The product is wirehead-erp. A different project name creates separate volumes and can leave the shop looking empty and backups reading the wrong data. Keep the existing stack, database credentials, mounts and backup destination. Never override the project name with `-p wirehead-erp` or a different `COMPOSE_PROJECT_NAME`.
+>
+> **Keep MCP off the shop address.** Never route `/mcp` through the shop hostname, its Tailscale Serve configuration or customer-facing proxies. Use stdio until the deployment operator supplies a separate private address restricted to agent hosts. Keep the HTTP bridge on loopback behind that private endpoint and retain bearer authentication.
+
 The server edition uses the existing React interface with a central API and PostgreSQL database. The Tauri desktop edition remains separate and continues to use its local SQLite database.
 
 ## Quick start
@@ -27,7 +32,7 @@ Only the web port is published. PostgreSQL and the API remain on the private Doc
 - Passwords are stored as salted scrypt hashes. Sessions last 30 days. Changing someone's password or disabling their account signs them out immediately; changing `WIREHEAD_ERP_PASSWORD` signs everybody out.
 - After 10 wrong passwords for one account, sign-in to that account is blocked for 15 minutes.
 - Team chat attachments (up to 15 MB each) are stored in PostgreSQL, so the normal backups include them. Only images open in the browser; every other file is downloaded.
-- The application connects to PostgreSQL as a restricted account (`APP_DB_USER`, default `wirehead_erp_app`). It is not a superuser, so a crafted backup file cannot run commands on the server.
+- The application connects to PostgreSQL as a restricted account (`APP_DB_USER`, default `dbrepairs_app`). It is not a superuser, so a crafted backup file cannot run commands on the server.
 - The connection is plain HTTP. Keep wirehead-erp on the shop network. For remote access use a VPN, or a reverse proxy that adds HTTPS.
 
 ### Upgrading from 0.3
@@ -45,9 +50,9 @@ Deploy the repository as a Git stack so that Portainer has the Dockerfiles and b
 - `POSTGRES_PASSWORD` (required, database administrator);
 - `APP_DB_PASSWORD` (required, restricted application account);
 - `WIREHEAD_ERP_PASSWORD` (required, sign-in password, at least 8 characters);
-- `APP_DB_USER` (default `wirehead_erp_app`);
+- `APP_DB_USER` (default `dbrepairs_app`);
 - `WIREHEAD_ERP_PORT` (default `8080`);
-- `POSTGRES_DB` and `POSTGRES_USER` (both default to `wirehead-erp`);
+- `POSTGRES_DB` and `POSTGRES_USER` (both default to `dbrepairs`);
 - `BACKUP_INTERVAL_SECONDS` (default one day);
 - `BACKUP_RETENTION_DAYS` (default 14 days);
 - `TZ` (default `Europe/Lisbon`).
@@ -74,25 +79,25 @@ The images are published when a change is merged into `main`. GitHub makes new p
 
 Before installing the app, create three datasets under the `Apps` pool using the **Apps** dataset preset:
 
-- `Apps/wirehead-erp-postgres` for the PostgreSQL database;
-- `Apps/wirehead-erp-backups` for automatic dumps;
-- `Apps/wirehead-erp-photos` for repair photos (grant full control to user ID `1000`).
+- `Apps/dbrepairs-postgres` for the PostgreSQL database;
+- `Apps/dbrepairs-backups` for automatic dumps;
+- `Apps/dbrepairs-photos` for repair photos (grant full control to user ID `1000`).
 
 Their host paths must be:
 
 ```text
-/mnt/Apps/wirehead-erp-postgres
-/mnt/Apps/wirehead-erp-backups
-/mnt/Apps/wirehead-erp-photos
+/mnt/Apps/dbrepairs-postgres
+/mnt/Apps/dbrepairs-backups
+/mnt/Apps/dbrepairs-photos
 ```
 
-If PostgreSQL reports a permission error, edit the ACL for `wirehead-erp-postgres` and grant full control to user ID `70`, the `postgres` user in the Alpine image.
+If PostgreSQL reports a permission error, edit the ACL for `dbrepairs-postgres` and grant full control to user ID `70`, the `postgres` user in the Alpine image.
 
 In TrueNAS:
 
 1. Open **Apps → Discover Apps**.
 2. Open the actions menu and select **Install via YAML**.
-3. Use `wirehead-erp` as the application name.
+3. Use `dbrepairs` as the application name.
 4. Copy all of `compose.truenas.yaml` into **Custom Config**.
 5. Replace the three `CHANGE-THIS-...` passwords at the top with different long, unique values. The last one is the sign-in password.
 6. Save and wait for the containers to start. `db-init` stops after a few seconds; that is expected.
@@ -134,7 +139,7 @@ docker compose exec backup sh -c 'ls -lh /backups'
 Copy one to the current directory:
 
 ```bash
-docker compose cp backup:/backups/wirehead-erp-YYYYMMDD-HHMMSS.dump ./wirehead-erp.dump
+docker compose cp backup:/backups/DBRepairs-YYYYMMDD-HHMMSS.dump ./wirehead-erp.dump
 ```
 
 Restore into an empty or deliberately replaceable database during a maintenance window:
@@ -142,15 +147,15 @@ Restore into an empty or deliberately replaceable database during a maintenance 
 ```bash
 docker compose stop web api backup
 docker compose cp ./wirehead-erp.dump db:/tmp/wirehead-erp.dump
-docker compose exec db pg_restore --clean --if-exists --no-owner --no-privileges -U wirehead_erp_app -d wirehead-erp /tmp/wirehead-erp.dump
+docker compose exec db pg_restore --clean --if-exists --no-owner --no-privileges -U dbrepairs_app -d dbrepairs /tmp/wirehead-erp.dump
 docker compose start api backup web
 ```
 
-Restore as the restricted account (`-U wirehead_erp_app`), never as the administrator, so the dump cannot run privileged commands. Change the arguments if `POSTGRES_DB` or `APP_DB_USER` were customized. Restoring overwrites server data; take a fresh backup first.
+Restore as the restricted account (`-U dbrepairs_app`), never as the administrator, so the dump cannot run privileged commands. Change the arguments if `POSTGRES_DB` or `APP_DB_USER` were customized. Restoring overwrites server data; take a fresh backup first.
 
 ## Repair photos
 
-Photos are files in their own Docker volume, `wirehead-erp_repair_photos`, mounted at `/data/photos` in the `api` container. The database only records which file belongs to which repair. Keeping them apart means the database stays small and fast, and the photos can be backed up, moved or removed on their own.
+Photos are files in their own Docker volume, `dbrepairs_repair_photos`, mounted at `/data/photos` in the `api` container. The database only records which file belongs to which repair. Keeping them apart means the database stays small and fast, and the photos can be backed up, moved or removed on their own.
 
 ```text
 postgres_data    → customers, repairs, settings (the database)
@@ -166,24 +171,24 @@ Phones resize photos to at most 2560 px before uploading, and each photo gets a 
 - Saving a repair as Delivered or Cancelled asks whether to keep or delete its photos.
 - **Settings → Storage** (admins) shows how much space photos use and how much disk is free, deletes photos of closed repairs or archived photos older than a number of days, lists archived photos, and can turn on automatic cleanup (checked every 6 hours). **Check storage** finds photos whose file is missing and leftover files no repair uses.
 
-**Use a host folder instead of a volume.** Set `PHOTOS_PATH` in `.env` to a folder on the server, for example `PHOTOS_PATH=/srv/wirehead-erp-photos`, and give it to the container user (uid 1000):
+**Use a host folder instead of a volume.** Set `PHOTOS_PATH` in `.env` to a folder on the server, for example `PHOTOS_PATH=/srv/dbrepairs-photos`, and give it to the container user (uid 1000):
 
 ```bash
-sudo mkdir -p /srv/wirehead-erp-photos && sudo chown 1000:1000 /srv/wirehead-erp-photos
+sudo mkdir -p /srv/dbrepairs-photos && sudo chown 1000:1000 /srv/dbrepairs-photos
 docker compose up -d
 ```
 
 **Back up photos.** Database backups (`.dump` and `.wirehead-erp`) do **not** include photos. Copy them into one file with:
 
 ```bash
-docker run --rm -v wirehead-erp_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/wirehead-erp-photos.tgz -C /photos .
+docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/wirehead-erp-photos.tgz -C /photos .
 ```
 
 Restore that file into the volume (stop the API first):
 
 ```bash
 docker compose stop api
-docker run --rm -v wirehead-erp_repair_photos:/photos -v "$PWD":/in alpine tar xzf /in/wirehead-erp-photos.tgz -C /photos
+docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/in alpine tar xzf /in/wirehead-erp-photos.tgz -C /photos
 docker compose start api
 ```
 
@@ -191,7 +196,7 @@ docker compose start api
 
 ```bash
 docker compose rm -sf api          # removes only the api container, not its data
-docker volume rm wirehead-erp_repair_photos
+docker volume rm dbrepairs_repair_photos
 docker compose up -d               # recreates the api with a new, empty photos volume
 ```
 
@@ -283,7 +288,7 @@ The `offsite` service copies the database dumps and the photos to cloud storage 
    ```
 
    The answers are saved in `rclone/rclone.conf` next to `compose.yaml`. That file contains storage passwords: it is excluded from git, so keep a copy of it in your password manager.
-2. In `.env`, set the destination: `OFFSITE_REMOTE=b2:my-bucket/wirehead-erp`.
+2. In `.env`, set the destination: `OFFSITE_REMOTE=b2:my-bucket/dbrepairs`.
 3. Start it, and check the first copy:
 
    ```bash

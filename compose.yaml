@@ -1,12 +1,13 @@
-name: wirehead-erp
+# Existing shop volume namespace. Do not rename with the product.
+name: dbrepairs
 
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-wirehead-erp}
-      POSTGRES_USER: ${POSTGRES_USER:-wirehead-erp}
+      POSTGRES_DB: ${POSTGRES_DB:-dbrepairs}
+      POSTGRES_USER: ${POSTGRES_USER:-dbrepairs}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env or Portainer}
       TZ: ${TZ:-Europe/Lisbon}
     volumes:
@@ -26,10 +27,10 @@ services:
     environment:
       PGHOST: db
       PGPORT: 5432
-      PGDATABASE: ${POSTGRES_DB:-wirehead-erp}
-      PGUSER: ${POSTGRES_USER:-wirehead-erp}
+      PGDATABASE: ${POSTGRES_DB:-dbrepairs}
+      PGUSER: ${POSTGRES_USER:-dbrepairs}
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      APP_DB_USER: ${APP_DB_USER:-wirehead_erp_app}
+      APP_DB_USER: ${APP_DB_USER:-dbrepairs_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Define APP_DB_PASSWORD in .env or Portainer}
     depends_on:
       db:
@@ -55,10 +56,10 @@ services:
     environment:
       PGHOST: db
       PGPORT: 5432
-      PGDATABASE: ${POSTGRES_DB:-wirehead-erp}
-      PGUSER: ${APP_DB_USER:-wirehead_erp_app}
+      PGDATABASE: ${POSTGRES_DB:-dbrepairs}
+      PGUSER: ${APP_DB_USER:-dbrepairs_app}
       PGPASSWORD: ${APP_DB_PASSWORD}
-      WIREHEAD_ERP_PASSWORD: ${WIREHEAD_ERP_PASSWORD:?Read mcp/README.md before upgrading and set WIREHEAD_ERP_PASSWORD}
+      WIREHEAD_ERP_PASSWORD: ${WIREHEAD_ERP_PASSWORD:-${DBREPAIRS_PASSWORD:?Set WIREHEAD_ERP_PASSWORD}}
       DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
       TZ: ${TZ:-Europe/Lisbon}
       TRUST_PROXY: "true"
@@ -95,7 +96,7 @@ services:
       context: .
     restart: unless-stopped
     ports:
-      - "${WIREHEAD_ERP_PORT:-8080}:8080"
+      - "${WIREHEAD_ERP_PORT:-${DBREPAIRS_PORT:-8080}}:8080"
     depends_on:
       api:
         condition: service_healthy
@@ -107,8 +108,8 @@ services:
     environment:
       PGHOST: db
       PGPORT: 5432
-      PGDATABASE: ${POSTGRES_DB:-wirehead-erp}
-      PGUSER: ${APP_DB_USER:-wirehead_erp_app}
+      PGDATABASE: ${POSTGRES_DB:-dbrepairs}
+      PGUSER: ${APP_DB_USER:-dbrepairs_app}
       PGPASSWORD: ${APP_DB_PASSWORD}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
@@ -125,11 +126,11 @@ services:
         set -eu
         while true; do
           stamp=$$(date +%Y%m%d-%H%M%S)
-          temporary="/backups/wirehead-erp-$${stamp}.dump.tmp"
-          destination="/backups/wirehead-erp-$${stamp}.dump"
+          temporary="/backups/DBRepairs-$${stamp}.dump.tmp"
+          destination="/backups/DBRepairs-$${stamp}.dump"
           if pg_dump --format=custom --no-owner --no-privileges --file="$$temporary"; then
             mv "$$temporary" "$$destination"
-            find /backups -type f -name 'wirehead-erp-*.dump' -mtime "+$${BACKUP_RETENTION_DAYS}" -delete
+            find /backups -type f -name 'DBRepairs-*.dump' -mtime "+$${BACKUP_RETENTION_DAYS}" -delete
           else
             rm -f "$$temporary"
           fi
@@ -157,7 +158,7 @@ services:
     command:
       - |
         set -eu
-        if [ -z "$$OFFSITE_REMOTE" ]; then echo "Set OFFSITE_REMOTE (for example b2:my-bucket/wirehead-erp) in .env"; exit 1; fi
+        if [ -z "$$OFFSITE_REMOTE" ]; then echo "Set OFFSITE_REMOTE (for example b2:my-bucket/dbrepairs) in .env"; exit 1; fi
         while true; do
           rclone sync /backups "$$OFFSITE_REMOTE/database" --log-level NOTICE || echo "Database copy failed"
           rclone sync /photos "$$OFFSITE_REMOTE/photos" --log-level NOTICE || echo "Photo copy failed"

@@ -1,12 +1,17 @@
 # wirehead-erp agent access
 
+> [!WARNING]
+> **Keep the Docker Compose project name `dbrepairs`.** The product is wirehead-erp. A different project name creates separate volumes and can leave the shop looking empty and backups reading the wrong data. Keep the existing stack, database credentials, mounts and backup destination. Never override the project name with `-p wirehead-erp` or a different `COMPOSE_PROJECT_NAME`.
+>
+> **Keep MCP off the shop address.** Never route `/mcp` through the shop hostname, its Tailscale Serve configuration or customer-facing proxies. Use stdio until the deployment operator supplies a separate private address restricted to agent hosts. Keep the HTTP bridge on loopback behind that private endpoint and retain bearer authentication.
+
 The optional bridge runs on Node 22.12+ beside an agent or on a host that can reach the Docker server. It signs in as one ERP team member and uses normal HTTP routes. No database login, desktop SQLite access, public nginx route or MCP listener is added to the ERP itself.
 
 ## Upgrade an existing shop first
 
 1. Before pulling, record the current project with `docker compose ls` and inspect the mounts with `docker inspect "$(docker compose ps -q db)" --format '{{json .Mounts}}'`. Repeat for api and backup. Save a native PostgreSQL dump, photos, .env, rclone configuration and VAULT_KEY separately. Verify the backup. Stop offsite sync until after checking the data. Syncing an empty volume can delete remote files.
-2. Keep your original .env. Set COMPOSE_PROJECT_NAME to the exact existing project name (previous default dbrepairs). Keep POSTGRES_DB, POSTGRES_USER and APP_DB_USER at their original values (previous defaults dbrepairs, dbrepairs and dbrepairs_app). Keep passwords, PHOTOS_PATH and the vault key unchanged. Rename DBREPAIRS_PASSWORD and DBREPAIRS_PORT to WIREHEAD_ERP_PASSWORD and WIREHEAD_ERP_PORT. Keep the same Portainer stack name. On TrueNAS update only the two image references and login variable in the existing config. Preserve all host paths, health checks, database names and roles. Wait for both new GHCR images before switching.
-3. Inspect `docker compose config --volumes` and `docker compose config --images`. Use the original project name with `docker compose -p ORIGINAL_PROJECT up -d --build`. Never use down -v to migrate. Sign in again. Check customer and repair counts, photos, vault access and backups before re-enabling offsite sync. If empty, stop the new stack immediately, check mounts and revert to the previous checkout and environment. Retain both volume sets. Old named dumps are excluded from the new retention pattern.
+2. Keep your original .env. Set `COMPOSE_PROJECT_NAME=dbrepairs`. Keep POSTGRES_DB, POSTGRES_USER and APP_DB_USER at their original values (previous defaults dbrepairs, dbrepairs and dbrepairs_app). Keep passwords, PHOTOS_PATH and the vault key unchanged. Compose accepts the existing DBREPAIRS_PASSWORD and DBREPAIRS_PORT as fallbacks for WIREHEAD_ERP_PASSWORD and WIREHEAD_ERP_PORT. Keep the same Portainer stack name. On TrueNAS update only the two image references and login variable in the existing config. Preserve all host paths, health checks, database names and roles. Wait for both new GHCR images before switching.
+3. Inspect `docker compose config --volumes` and `docker compose config --images`. Use the original project name with `docker compose -p dbrepairs up -d --build`. Never use down -v to migrate. Sign in again. Check customer and repair counts, photos, vault access and backups before re-enabling offsite sync. If empty, stop the new stack immediately, check mounts and revert to the previous checkout and environment. Retain both volume sets. Scheduled dumps retain the original DBRepairs-*.dump naming and retention pattern.
 4. Desktop users should back up the native .db through the old app first. The new bundle identifier uses a separate directory. Restore that backup through Settings on first launch and verify it before retiring the old app. Legacy portable archives are accepted. Portable restores replace server-only data including projects and tasks. Use full native backups for server recovery.
 
 ## Start with read-only access
@@ -14,6 +19,7 @@ The optional bridge runs on Node 22.12+ beside an agent or on a host that can re
 Create a dedicated tech user in Team settings per agent. On a trusted host run `cd mcp && npm install --ignore-scripts && npm test`. Store the following outside the repo in a user-only file such as /absolute/path/agent.env (chmod 600). Use the HTTPS origin accessible from this machine, with no /api suffix. Loopback HTTP is also accepted.
 
 ```dotenv
+# Outbound ERP API origin only. Never publish the MCP listener here.
 ERP_URL=https://shop.example.ts.net
 ERP_USERNAME=agent-claude
 ERP_PASSWORD="replace with dedicated team account password"

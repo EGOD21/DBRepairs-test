@@ -41,6 +41,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify shop project and volume names without starting containers
+        env:
+          POSTGRES_PASSWORD: ci-only
+          APP_DB_PASSWORD: ci-only
+          DBREPAIRS_PASSWORD: ci-only
+        run: |
+          docker compose --profile offsite config --format json | jq -e '
+            .name == "dbrepairs" and
+            .volumes.postgres_data.name == "dbrepairs_postgres_data" and
+            .volumes.postgres_backups.name == "dbrepairs_postgres_backups" and
+            .volumes.repair_photos.name == "dbrepairs_repair_photos" and
+            .services.api.environment.PGDATABASE == .services.backup.environment.PGDATABASE and
+            .services.api.environment.WIREHEAD_ERP_PASSWORD == "ci-only"'
+          docker compose -f compose.truenas.yaml config --quiet
       - run: npm ci
       # Type-checks the whole frontend, then builds it.
       - run: npm run build
@@ -136,6 +150,12 @@ jobs:
             'mkdir -p /srv/api/app /srv/status && printf from-api > /srv/api/app/icon-192.png && printf status-page > /srv/status/abc && cd /srv && python -m http.server 3000'
           docker run -d --name web --network ci -p 8080:8080 wirehead-erp-web:ci
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
+          # Reject the private endpoint before SPA fallback and static file matching.
+          for path in /mcp '/mcp?test=1' /mcp/ /mcp/nested.png /MCP; do
+            for method in GET POST; do
+              test "$(curl -sS -o /dev/null -w '%{http_code}' -X "$method" "http://127.0.0.1:8080$path")" = "404"
+            done
+          done
           # App icons live under /api/ and end in .png; they must reach the API, not the static-file rule.
           test "$(curl -s http://127.0.0.1:8080/api/app/icon-192.png)" = "from-api"
           # Customer status pages are answered by the API too.
