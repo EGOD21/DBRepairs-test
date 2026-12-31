@@ -26,9 +26,10 @@ export function formatClock(seconds: number): string {
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Today as YYYY-MM-DD in the local time zone. */
-export function todayIso(): string {
+/** Today, or some days from today, as YYYY-MM-DD in the local time zone. */
+export function todayIso(plusDays = 0): string {
   const now = new Date();
+  now.setDate(now.getDate() + plusDays);
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 

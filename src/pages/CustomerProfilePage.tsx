@@ -11,6 +11,7 @@ import AssetsCard from "../components/AssetsCard";
 import NetworkCard from "../components/NetworkCard";
 import VaultCard from "../components/VaultCard";
 import WipesCard from "../components/WipesCard";
+import ReachoutsCard from "../components/Reachouts";
 import { isServerMode } from "../data/runtime";
 import { draftFromMailto, useComposer } from "../composer";
 import { Customer, deleteCustomer, getCustomer, toCustomerInput } from "../data/customers";
@@ -136,6 +137,7 @@ export default function CustomerProfilePage({ id }: { id: number }) {
           </section>
           {isServerMode && <ContractsCard customerId={customer.id} onChange={() => void load()} />}
           {isServerMode && <MaintenanceCard customerId={customer.id} />}
+          {isServerMode && <ReachoutsCard customerId={customer.id} />}
           {customer.notes && <section className="card"><div className="card-header"><h2>{t("customer.notes")}</h2></div><div className="card-body" style={{ whiteSpace: "pre-wrap" }}>{customer.notes}</div></section>}
           </>}
           {tab === "billing" && <>

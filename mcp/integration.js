@@ -60,6 +60,28 @@ try {
   assert.equal((await run("get_tasks", { project_id: project.id })).rows[0].status, "done");
   await run("delete_tasks_by_id", {}, task.id);
   await run("delete_projects_by_id", {}, project.id);
+  const csv = "map,kind,name,note,email,phone,address,website\n"
+    + "m/1,restaurant,\"Ann's, Diner\",,ann@example.com,417-555-0101,\"1 Main St, Springfield\",https://ann.example\n"
+    + "m/2,car repair,Bolt Auto,,,417-555-0102,2 Oak Rd,\nm/3,cafe,Regular,,,555,,\n";
+  assert.equal((await run("post_leads_import", { csv, source: "test", dry_run: true })).added, 2);
+  assert.equal((await run("get_leads")).totalReturnedByAPI, 0);
+  const imported = await run("post_leads_import", { csv, source: "test" });
+  assert.deepEqual([imported.added, imported.industries, imported.skipped[0].reason], [2, { food: 1, auto: 1 }, "Already a customer"]);
+  assert.equal((await run("post_leads_import", { csv })).added, 0);
+  const diner = (await run("get_leads", { search: "diner" })).rows[0];
+  assert.deepEqual([diner.town, diner.stage], ["Springfield", "new"]);
+  await run("post_reachouts", { lead_id: diner.id, channel: "call", outcome: "talked", follow_up_on: "2027-01-05" });
+  assert.equal((await run("get_leads_due", { today: "2027-01-04" })).count, 0);
+  assert.equal((await run("get_leads_due", { today: "2027-01-05" })).count, 1);
+  assert.equal((await run("get_leads_by_id", {}, diner.id)).stage, "contacted");
+  const won = await run("post_leads_by_id_win", {}, diner.id);
+  assert.equal((await run("get_reachouts", { customerId: won.customer_id })).rows[0].outcome, "talked");
+  assert.deepEqual(await run("post_leads_by_id_win", {}, diner.id), won);
+  const bolt = (await run("get_leads", { industry: "auto" })).rows[0];
+  await run("post_reachouts", { lead_id: bolt.id, channel: "visit", outcome: "stop", follow_up_on: "2027-01-05" });
+  const stopped = await run("get_leads_by_id", {}, bolt.id);
+  assert.deepEqual([stopped.do_not_contact, stopped.follow_up_on, stopped.last_channel, stopped.reachout_count], [true, null, "visit", 1]);
+  await run("delete_leads_by_id", {}, bolt.id);
   assert.ok((await run("get_customers_by_id_activity", {}, customer.id)).rows.some(e => e.entity === "project"));
   console.log("MCP HTTP and PostgreSQL integration passed");
 } finally {

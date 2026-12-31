@@ -6,6 +6,8 @@ import { useBranding } from "./branding";
 import { getSession, logout, SessionUser, unauthorizedEvent } from "./data/api";
 import { isServerMode } from "./data/runtime";
 import { listParts } from "./data/parts";
+import { dueLeads } from "./data/leads";
+import { todayIso } from "./lib/format";
 import { href, Route, useRoute } from "./router";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -13,6 +15,8 @@ import RepairsPage from "./pages/RepairsPage";
 import RepairDetailPage from "./pages/RepairDetailPage";
 import CustomersPage from "./pages/CustomersPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
+import LeadsPage from "./pages/LeadsPage";
+import LeadPage from "./pages/LeadPage";
 import PartsPage from "./pages/PartsPage";
 import SettingsPage from "./pages/SettingsPage";
 import ChatPage from "./pages/ChatPage";
@@ -72,11 +76,14 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
   const { user, teamFeatures, isAdmin } = useSession();
   const [partsToOrder, setPartsToOrder] = useState(0);
   const [unread, setUnread] = useState(0);
+  const [leadsDue, setLeadsDue] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     listParts("needed").then((parts) => setPartsToOrder(parts.length)).catch(() => setPartsToOrder(0));
   }, [route]);
+
+  useEffect(() => { if (teamFeatures) dueLeads(todayIso()).then((r) => setLeadsDue(r.count)).catch(() => setLeadsDue(0)); }, [route, teamFeatures]);
 
   // New team messages since this browser last opened the chat.
   useEffect(() => {
@@ -97,7 +104,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
 
   useEffect(() => { setMoreOpen(false); }, [route]);
 
-  const sections: Partial<Record<Route["name"], Route["name"]>> = { repair: "repairs", customer: "customers", invoice: "billing", asset: "customers" };
+  const sections: Partial<Record<Route["name"], Route["name"]>> = { repair: "repairs", customer: "customers", lead: "leads", invoice: "billing", asset: "customers" };
   const section = sections[route.name] ?? route.name;
   // "phone" links sit in the bottom bar on phones; the rest are under More.
   type NavLink = { route: Route; icon: IconName; label: string; badge?: number; phone?: boolean };
@@ -105,6 +112,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
     { route: { name: "dashboard" }, icon: "dashboard", label: t("nav.dashboard"), phone: true },
     { route: { name: "repairs" }, icon: "wrench", label: t("nav.repairs"), phone: true },
     { route: { name: "customers" }, icon: "users", label: t("nav.customers"), phone: true },
+    ...(teamFeatures ? [{ route: { name: "leads" } as Route, icon: "phone" as IconName, label: t("lead.title"), badge: leadsDue || undefined }] : []),
     ...(teamFeatures ? [{ route: { name: "billing" } as Route, icon: "receipt" as IconName, label: t("nav.billing"), phone: true }] : []),
     ...(teamFeatures ? [{ route: { name: "schedule" } as Route, icon: "calendar" as IconName, label: t("nav.schedule") }] : []),
     ...(teamFeatures ? [{ route: { name: "knowledge" } as Route, icon: "book" as IconName, label: t("nav.knowledge") }] : []),
@@ -161,6 +169,8 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
         {route.name === "repair" && <RepairDetailPage key={route.id} id={route.id} />}
         {route.name === "customers" && <CustomersPage filter={route.filter} />}
         {route.name === "customer" && <CustomerProfilePage key={route.id} id={route.id} />}
+        {route.name === "leads" && (teamFeatures ? <LeadsPage view={route.view} /> : <DashboardPage />)}
+        {route.name === "lead" && (teamFeatures ? <LeadPage key={route.id} id={route.id} /> : <DashboardPage />)}
         {route.name === "parts" && <PartsPage />}
         {route.name === "chat" && (teamFeatures ? <ChatPage /> : <DashboardPage />)}
         {route.name === "settings" && <SettingsPage section={route.section} />}
