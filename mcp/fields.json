@@ -1,0 +1,21 @@
+{
+  "customers": "isRetainer name company taxNumber phone mobile email address notes customerType contactPerson preferredContact tags retainerPlan retainerMonthlyFee retainerRenewalDate",
+  "repairs": "customer_id status_id device_type brand model serial_number imei reported_fault accessories general_condition estimated_value internal_notes priority due_date technician deposit paid warranty_days asset_id data_backup intake_checklist diagnosis work_performed final_value statusNote",
+  "parts": "name part_number supplier url quantity unit_cost status notes",
+  "contracts": "hours_included customer_id name monthly_fee overage_rate response_hours start_date renewal_date billing_day auto_invoice active notes",
+  "maintenance": "next_due customer_id contract_id title description checklist frequency interval_count lead_days technician active",
+  "time": "customer_id repair_id work_date minutes description billable hourly_rate user_id",
+  "stock": "name url cost price reorder_level reorder_quantity notes active quantity",
+  "returns": "supplier supplier_rma item part_number serial_number quantity reason status repair_id repair_part_id stock_item_id shipped_at tracking resolved_at credit_amount notes",
+  "appointments": "starts_at ends_at title kind customer_id repair_id asset_id user_id all_day address travel_minutes notes status",
+  "assets": "customer_id kind name purchase_date warranty_end notes status",
+  "kb": "title body tags device_type",
+  "checklists": "items name device_type active",
+  "invoices": "lines customer_id repair_id issue_date due_date notes terms tax_rate discount",
+  "wipes": "completed_at customer_id repair_id asset_id drive_model drive_serial capacity interface method tool passes result verified technician notes",
+  "projects": "title notes status starts_on due_date customer_id user_id",
+  "tasks": "title notes status starts_on due_date project_id repair_id user_id",
+  "messages": "channel to subject body customer_id repair_id invoice_id",
+  "chat/messages": "body tags",
+  "settings": "office.companyName office.taxNumber office.address office.phone office.email office.website ui.theme print.autoPrint print.labelSize print.terms email.signature billing.currency billing.taxRate billing.taxLabel billing.hourlyRate billing.timeRounding billing.invoicePrefix billing.estimatePrefix billing.paymentTermsDays billing.estimateValidDays billing.invoiceNotes billing.paymentInstructions billing.paymentLink intake.checklist intake.waiver wipe.prefix wipe.statement unclaimed.days unclaimed.policy notify.received notify.receivedSubject notify.receivedBody notify.receivedSms notify.ready notify.readySubject notify.readyBody notify.readySms"
+}

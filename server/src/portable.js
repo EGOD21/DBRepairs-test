@@ -1,4 +1,4 @@
-const FORMAT = "dbrepairs-portable";
+const FORMAT = "wirehead-erp-portable";
 const VERSION = 2;
 const SUPPORTED_VERSIONS = [1, 2];
 
@@ -78,7 +78,7 @@ function unique(rows, field, name) {
 
 export function validatePortableBackup(value) {
   const archive = record(value, "backup");
-  if (archive.format !== FORMAT || !SUPPORTED_VERSIONS.includes(archive.version)) throw new PortableBackupError("Unsupported DBRepairs portable backup");
+  if (![FORMAT, "dbrepairs-portable"].includes(archive.format) || !SUPPORTED_VERSIONS.includes(archive.version)) throw new PortableBackupError("Unsupported wirehead-erp portable backup");
   const data = record(archive.data, "data");
 
   const settings = array(data.settings, "settings").map((item, index) => {
@@ -208,7 +208,7 @@ export async function exportPortableBackup(pool) {
 }
 
 // Children before parents. The audit log and document numbers are kept.
-export const SERVER_ONLY_TABLES = ["outbox", "repair_checklists", "appointments", "supplier_returns", "running_timers", "time_entries", "payments", "invoice_lines", "signatures", "invoices", "maintenance_plans", "contracts", "data_wipes", "credentials", "customer_files", "network_items", "customer_networks", "assets"];
+export const SERVER_ONLY_TABLES = ["tasks", "projects", "outbox", "repair_checklists", "appointments", "supplier_returns", "running_timers", "time_entries", "payments", "invoice_lines", "signatures", "invoices", "maintenance_plans", "contracts", "data_wipes", "credentials", "customer_files", "network_items", "customer_networks", "assets"];
 
 export async function importPortableBackup(pool, value) {
   const archive = validatePortableBackup(value);
