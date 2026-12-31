@@ -6,6 +6,7 @@ const empty = { format:"wirehead-erp-portable",version:1,createdAt:"2026-08-21T1
 
 test("portable backup accepts a valid empty archive", () => {
   assert.equal(validatePortableBackup(empty).sourceEngine, "sqlite");
+  assert.equal(validatePortableBackup({ ...empty, format: "dbrepairs-portable" }).sourceEngine, "sqlite");
 });
 
 test("portable backup rejects unsupported versions", () => {

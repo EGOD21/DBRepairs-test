@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_NAME:-wirehead-erp}
+name: wirehead-erp
 
 services:
   db:
@@ -58,7 +58,7 @@ services:
       PGDATABASE: ${POSTGRES_DB:-wirehead-erp}
       PGUSER: ${APP_DB_USER:-wirehead_erp_app}
       PGPASSWORD: ${APP_DB_PASSWORD}
-      WIREHEAD_ERP_PASSWORD: ${WIREHEAD_ERP_PASSWORD:-${DBREPAIRS_PASSWORD:?Set WIREHEAD_ERP_PASSWORD}}
+      WIREHEAD_ERP_PASSWORD: ${WIREHEAD_ERP_PASSWORD:?Read mcp/README.md before upgrading and set WIREHEAD_ERP_PASSWORD}
       DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
       TZ: ${TZ:-Europe/Lisbon}
       TRUST_PROXY: "true"
@@ -95,7 +95,7 @@ services:
       context: .
     restart: unless-stopped
     ports:
-      - "${WIREHEAD_ERP_PORT:-${DBREPAIRS_PORT:-8080}}:8080"
+      - "${WIREHEAD_ERP_PORT:-8080}:8080"
     depends_on:
       api:
         condition: service_healthy

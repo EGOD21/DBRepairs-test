@@ -11,7 +11,8 @@ function add(scope, method, paths, keys = "", help = "") {
   }
 }
 
-add("read", "GET", "dashboard statuses users audit sla timers timer messaging/status settings photos/archived");
+add("read", "GET", "dashboard statuses users sla timers timer messaging/status settings photos/archived");
+add("read", "GET", "audit", "before userId entity search from to");
 add("read", "GET", "customers kb", "search");
 add("read", "GET", "repairs", "customerId");
 add("read", "GET", "projects", "customer_id user_id after");
@@ -27,7 +28,7 @@ add("read", "GET", "invoices", "customerId repairId kind state search");
 add("read", "GET", "payments reports", "from to");
 add("read", "GET", "time", "from to userId customerId repairId invoiceId unbilled");
 add("read", "GET", "assets", "customerId search");
-add("read", "GET", "stock", "search low");
+add("read", "GET", "stock", "search low barcode all");
 add("read", "GET", "parts", "status");
 add("read", "GET", "returns", "open");
 add("read", "GET", "unclaimed", "days");
