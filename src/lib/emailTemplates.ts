@@ -9,7 +9,7 @@ export type RepairEmailTemplate = typeof repairEmailTemplates[number];
 export function emailSignature(settings: AppSettings) {
   const custom = settings["email.signature"].trim();
   if (custom) return custom;
-  return [settings["office.companyName"] || "DBRepairs", settings["office.phone"], settings["office.website"]].filter(Boolean).join("\n");
+  return [settings["office.companyName"] || "wirehead-erp", settings["office.phone"], settings["office.website"]].filter(Boolean).join("\n");
 }
 
 /** Builds a ready-to-send mailto: link for a repair, in the interface language. */
@@ -22,7 +22,7 @@ export function repairEmail(template: RepairEmailTemplate, repair: Repair, setti
     device: deviceLabel(repair),
     estimate: formatMoney(repair.estimated_value),
     total: formatMoney(repair.final_value ?? repair.estimated_value),
-    company: settings["office.companyName"] || "DBRepairs",
+    company: settings["office.companyName"] || "wirehead-erp",
     status: t(repair.status_label_key),
     signature: emailSignature(settings),
   };

@@ -8,7 +8,7 @@ use serde::Deserialize;
 const SQLITE_HEADER: &[u8; 16] = b"SQLite format 3\0";
 fn is_sqlite_database(data: &[u8]) -> bool { data.len() >= 16 && &data[..16] == SQLITE_HEADER }
 fn remove_if_exists(path: &Path) -> Result<(), String> { if path.exists(){fs::remove_file(path).map_err(|e|e.to_string())?;} Ok(()) }
-fn database_path(app: &tauri::AppHandle) -> Result<PathBuf, String> { Ok(app.path().app_config_dir().map_err(|e|e.to_string())?.join("dbrepairs.db")) }
+fn database_path(app: &tauri::AppHandle) -> Result<PathBuf, String> { Ok(app.path().app_config_dir().map_err(|e|e.to_string())?.join("wirehead-erp.db")) }
 fn open_database(app: &tauri::AppHandle) -> Result<Connection, String> {
     let path=database_path(app)?; if !path.exists(){return Err("Database file not found".into());}
     let connection=Connection::open(path).map_err(|e|e.to_string())?;
@@ -26,14 +26,14 @@ fn snapshot_database(source: &Path, destination: &Path) -> Result<(), String> {
 fn unix_stamp() -> Result<u64, String> { Ok(SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e|e.to_string())?.as_secs()) }
 fn apply_pending_restore(app: &tauri::AppHandle) -> Result<(), String> {
     let dir=app.path().app_config_dir().map_err(|e|e.to_string())?;
-    let db=dir.join("dbrepairs.db"); let pending=dir.join("dbrepairs.restore.pending");
+    let db=dir.join("wirehead-erp.db"); let pending=dir.join("wirehead-erp.restore.pending");
     if !pending.exists(){return Ok(());}
     let data=fs::read(&pending).map_err(|e|e.to_string())?;
     if !is_sqlite_database(&data){return Err("Invalid pending SQLite restore".into());}
-    let rollback=dir.join("dbrepairs.restore.rollback"); remove_if_exists(&rollback)?;
+    let rollback=dir.join("wirehead-erp.restore.rollback"); remove_if_exists(&rollback)?;
     if db.exists(){fs::rename(&db,&rollback).map_err(|e|e.to_string())?;}
     if let Err(e)=fs::rename(&pending,&db){if rollback.exists()&&!db.exists(){let _=fs::rename(&rollback,&db);}return Err(e.to_string());}
-    let _=remove_if_exists(&dir.join("dbrepairs.db-wal")); let _=remove_if_exists(&dir.join("dbrepairs.db-shm")); let _=remove_if_exists(&rollback); Ok(())
+    let _=remove_if_exists(&dir.join("wirehead-erp.db-wal")); let _=remove_if_exists(&dir.join("wirehead-erp.db-shm")); let _=remove_if_exists(&rollback); Ok(())
 }
 
 #[tauri::command]
@@ -46,7 +46,7 @@ fn backup_database(app: tauri::AppHandle) -> Result<String, String> {
     let downloads = app.path().download_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&downloads).map_err(|e| e.to_string())?;
 
-    let destination = downloads.join(format!("DBRepairs-backup-{}.db", unix_stamp()?));
+    let destination = downloads.join(format!("wirehead-erp-backup-{}.db", unix_stamp()?));
     snapshot_database(&source, &destination)?;
 
     Ok(destination.to_string_lossy().into_owned())
@@ -58,10 +58,10 @@ fn restore_database(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> 
     let tauri::ipc::InvokeBody::Raw(data) = request.body() else { return Err("Expected the database file as raw bytes".into()); };
     if !is_sqlite_database(data){return Err("Selected file is not a valid SQLite database".into());}
     let dir=app.path().app_config_dir().map_err(|e|e.to_string())?; fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
-    let db=dir.join("dbrepairs.db"); if !db.exists(){return Err("Current database file not found".into());}
+    let db=dir.join("wirehead-erp.db"); if !db.exists(){return Err("Current database file not found".into());}
     let downloads=app.path().download_dir().map_err(|e|e.to_string())?; fs::create_dir_all(&downloads).map_err(|e|e.to_string())?;
-    snapshot_database(&db,&downloads.join(format!("DBRepairs-before-restore-{}.db", unix_stamp()?)))?;
-    fs::write(dir.join("dbrepairs.restore.pending"),data).map_err(|e|e.to_string())?;
+    snapshot_database(&db,&downloads.join(format!("wirehead-erp-before-restore-{}.db", unix_stamp()?)))?;
+    fs::write(dir.join("wirehead-erp.restore.pending"),data).map_err(|e|e.to_string())?;
     if cfg!(debug_assertions) {
         app.exit(0);
         Ok(())
@@ -214,8 +214,8 @@ struct PortableHistory { id: i64, repair_id: i64, status_id: i64, changed_at: St
 
 #[tauri::command]
 fn restore_portable_database(app: tauri::AppHandle, archive: PortableArchive) -> Result<(), String> {
-    if archive.format != "dbrepairs-portable" || !(1..=2).contains(&archive.version) || archive.data.statuses.is_empty() {
-        return Err("Unsupported or incomplete DBRepairs portable backup".into());
+    if (archive.format != "wirehead-erp-portable" && archive.format != "dbrepairs-portable") || !(1..=2).contains(&archive.version) || archive.data.statuses.is_empty() {
+        return Err("Unsupported or incomplete wirehead-erp portable backup".into());
     }
     restore_portable_connection(&mut open_database(&app)?, archive)
 }
@@ -260,7 +260,7 @@ mod tests {
     fn portable_restore_of_version_1_is_transactional_and_resets_sequences() {
         let mut connection = test_database();
         connection.execute("INSERT INTO customers (name) VALUES ('Old data')", []).unwrap();
-        let v1 = archive(serde_json::json!({ "format": "dbrepairs-portable", "version": 1, "createdAt": "2026-08-21T12:00:00Z", "sourceEngine": "sqlite", "data": {
+        let v1 = archive(serde_json::json!({ "format": "wirehead-erp-portable", "version": 1, "createdAt": "2026-08-21T12:00:00Z", "sourceEngine": "sqlite", "data": {
             "settings": [{"key": "office.companyName", "value": "RepairsLab"}],
             "statuses": [{"id": 4, "code": "RECEIVED", "label_key": "status.received", "sort_order": 10, "active": true}],
             "customers": [{"id": 7, "name": "Portable customer", "company": null, "tax_number": null, "phone": null, "email": null, "address": null, "notes": null, "created_at": "2026-08-21 12:00:00", "updated_at": "2026-08-21 12:00:00"}],
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn portable_restore_of_version_2_keeps_profiles_and_parts() {
         let mut connection = test_database();
-        let v2 = archive(serde_json::json!({ "format": "dbrepairs-portable", "version": 2, "createdAt": "2026-08-21T12:00:00Z", "sourceEngine": "postgresql", "data": {
+        let v2 = archive(serde_json::json!({ "format": "wirehead-erp-portable", "version": 2, "createdAt": "2026-08-21T12:00:00Z", "sourceEngine": "postgresql", "data": {
             "settings": [],
             "statuses": [{"id": 1, "code": "RECEIVED", "label_key": "status.received", "sort_order": 10, "active": true}],
             "customers": [{"id": 3, "name": "Acme", "company": "Acme", "tax_number": null, "phone": null, "email": null, "address": null, "notes": null, "created_at": "2026-08-21T12:00:00Z", "updated_at": "2026-08-21T12:00:00Z",
@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn snapshot_copies_a_database_file() {
-        let dir = std::env::temp_dir().join(format!("dbrepairs-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("wirehead-erp-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let source = dir.join("source.db");
         let destination = dir.join("copy.db");
@@ -389,7 +389,7 @@ mod tests {
 
     #[test]
     fn export_filenames_must_be_plain_names() {
-        assert!(is_safe_filename("DBRepairs-clientes.csv"));
+        assert!(is_safe_filename("wirehead-erp-clientes.csv"));
         for name in ["", "../x.csv", "a/b.csv", "a\\b.csv", "C:evil.csv", ".hidden", "name with space.csv"] {
             assert!(!is_safe_filename(name), "{name} should be rejected");
         }
@@ -416,7 +416,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(
             tauri_plugin_sql::Builder::default()
-                .add_migrations("sqlite:dbrepairs.db", migrations)
+                .add_migrations("sqlite:wirehead-erp.db", migrations)
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![backup_database, restore_database, export_text_file, restore_portable_database, create_repair, update_repair, delete_repair])
@@ -425,5 +425,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("failed to run DBRepairs");
+        .expect("failed to run wirehead-erp");
 }

@@ -1,12 +1,12 @@
 [package]
-name = "dbrepairs"
+name = "wirehead-erp"
 version = "0.7.0"
 description = "Simple open-source repair shop manager"
-authors = ["DBRepairs contributors"]
+authors = ["DBRepairs contributors", "wirehead-erp contributors"]
 edition = "2021"
 
 [lib]
-name = "dbrepairs_lib"
+name = "wirehead_erp_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

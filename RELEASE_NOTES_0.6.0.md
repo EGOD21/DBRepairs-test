@@ -1,4 +1,4 @@
-# DBRepairs 0.6.0
+# wirehead-erp 0.6.0
 
 ## Repair photos (server edition)
 
@@ -22,4 +22,4 @@
 
 ## Upgrading
 
-`docker compose up -d --build` in the DBRepairs folder. Compose creates the new photos volume automatically. On TrueNAS, create the `Apps/dbrepairs-photos` dataset (owned by user ID 1000) before updating the YAML.
+`docker compose up -d --build` in the wirehead-erp folder. Compose creates the new photos volume automatically. On TrueNAS, create the `Apps/wirehead-erp-photos` dataset (owned by user ID 1000) before updating the YAML.

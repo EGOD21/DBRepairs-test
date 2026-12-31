@@ -1,3 +1,4 @@
+# Existing shop volume namespace. Do not rename with the product.
 name: dbrepairs
 
 services:
@@ -58,7 +59,7 @@ services:
       PGDATABASE: ${POSTGRES_DB:-dbrepairs}
       PGUSER: ${APP_DB_USER:-dbrepairs_app}
       PGPASSWORD: ${APP_DB_PASSWORD}
-      DBREPAIRS_PASSWORD: ${DBREPAIRS_PASSWORD:?Define DBREPAIRS_PASSWORD (the login password) in .env or Portainer}
+      WIREHEAD_ERP_PASSWORD: ${WIREHEAD_ERP_PASSWORD:-${DBREPAIRS_PASSWORD:?Set WIREHEAD_ERP_PASSWORD}}
       DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
       TZ: ${TZ:-Europe/Lisbon}
       TRUST_PROXY: "true"
@@ -95,7 +96,7 @@ services:
       context: .
     restart: unless-stopped
     ports:
-      - "${DBREPAIRS_PORT:-8080}:8080"
+      - "${WIREHEAD_ERP_PORT:-${DBREPAIRS_PORT:-8080}}:8080"
     depends_on:
       api:
         condition: service_healthy

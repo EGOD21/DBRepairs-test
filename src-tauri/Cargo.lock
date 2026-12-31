@@ -642,7 +642,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dbrepairs"
+name = "wirehead-erp"
 version = "0.7.0"
 dependencies = [
  "rusqlite",

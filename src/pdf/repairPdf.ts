@@ -18,7 +18,7 @@ function imageFormat(dataUrl:string){
 
 async function defaultLogoDataUrl(){
   try {
-    const response=await fetch("/dbrepairs-icon.png");
+    const response=await fetch("/wirehead-erp-icon.png");
     if(!response.ok) return undefined;
     const blob=await response.blob();
     return await new Promise<string>((resolve,reject)=>{
@@ -69,7 +69,7 @@ function drawTextRow(doc:jsPDF,label:string,value:string,x:number,y:number,width
 }
 
 function drawCopy(doc:jsPDF,data:RepairPrintData,office:OfficeSettings|undefined,t:Translate,y:number,title:string,shopCopy:boolean,logo?:string){
-  const company=office?.companyName?.trim()||"DBRepairs";
+  const company=office?.companyName?.trim()||"wirehead-erp";
   const contact=[office?.address,office?.phone,office?.email,office?.taxNumber?`${t("settings.taxNumber")}: ${office.taxNumber}`:""].filter(Boolean).join(" · ");
   const device=[data.deviceType,data.brand,data.model].filter(Boolean).join(" · ")||"—";
   const serial=data.imei||data.serialNumber||"—";
@@ -121,7 +121,7 @@ function drawCopy(doc:jsPDF,data:RepairPrintData,office:OfficeSettings|undefined
 
 export async function buildRepairPdf(data:RepairPrintData,office:OfficeSettings|undefined,t:Translate){
   const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
-  doc.setProperties({title:`${t("print.repairNumber")} ${data.repairNumber}`,creator:"DBRepairs"});
+  doc.setProperties({title:`${t("print.repairNumber")} ${data.repairNumber}`,creator:"wirehead-erp"});
   const logo=office?.logoDataUrl||await defaultLogoDataUrl();
   drawCopy(doc,data,office,t,7,t("print.shopCopy"),true,logo);
 
@@ -139,5 +139,5 @@ export async function buildRepairPdf(data:RepairPrintData,office:OfficeSettings|
 export async function downloadRepairPdf(data:RepairPrintData,office:OfficeSettings|undefined,t:Translate){
   const doc=await buildRepairPdf(data,office,t);
   const safeNumber=data.repairNumber.replace(/[^a-zA-Z0-9_-]+/g,"-");
-  doc.save(`DBRepairs-${safeNumber}.pdf`);
+  doc.save(`wirehead-erp-${safeNumber}.pdf`);
 }

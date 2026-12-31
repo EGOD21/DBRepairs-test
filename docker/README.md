@@ -1,4 +1,9 @@
-# DBRepairs Server / Docker
+# wirehead-erp Server / Docker
+
+> [!WARNING]
+> **Keep the Docker Compose project name `dbrepairs`.** The product is wirehead-erp. A different project name creates separate volumes and can leave the shop looking empty and backups reading the wrong data. Keep the existing stack, database credentials, mounts and backup destination. Never override the project name with `-p wirehead-erp` or a different `COMPOSE_PROJECT_NAME`.
+>
+> **Keep MCP off the shop address.** Never route `/mcp` through the shop hostname, its Tailscale Serve configuration or customer-facing proxies. Use stdio until the deployment operator supplies a separate private address restricted to agent hosts. Keep the HTTP bridge on loopback behind that private endpoint and retain bearer authentication.
 
 The server edition uses the existing React interface with a central API and PostgreSQL database. The Tauri desktop edition remains separate and continues to use its local SQLite database.
 
@@ -8,35 +13,35 @@ The server edition uses the existing React interface with a central API and Post
 2. Replace the three passwords with different long, unique values:
    - `POSTGRES_PASSWORD`: database administrator, used only by the one-time `db-init` step;
    - `APP_DB_PASSWORD`: the restricted database account the application and backups use;
-   - `DBREPAIRS_PASSWORD`: the password people type to sign in (at least 8 characters).
+   - `WIREHEAD_ERP_PASSWORD`: the password people type to sign in (at least 8 characters).
 3. Start the stack:
 
    ```bash
    docker compose up -d --build
    ```
 
-4. Open `http://SERVER-IP:8080` from the counter and office computers and sign in with the username `admin` and the `DBREPAIRS_PASSWORD` password.
+4. Open `http://SERVER-IP:8080` from the counter and office computers and sign in with the username `admin` and the `WIREHEAD_ERP_PASSWORD` password.
 5. Open **Settings → Team** and add an account for each technician.
 
 Only the web port is published. PostgreSQL and the API remain on the private Docker network.
 
 ### Security model
 
-- Everyone signs in with their own username and password. The built-in `admin` account uses `DBREPAIRS_PASSWORD`; admins add technicians in **Settings → Team**.
+- Everyone signs in with their own username and password. The built-in `admin` account uses `WIREHEAD_ERP_PASSWORD`; admins add technicians in **Settings → Team**.
 - Admins can change settings, manage the team and create or restore backups. Techs work on repairs, customers, parts and the team chat.
-- Passwords are stored as salted scrypt hashes. Sessions last 30 days. Changing someone's password or disabling their account signs them out immediately; changing `DBREPAIRS_PASSWORD` signs everybody out.
+- Passwords are stored as salted scrypt hashes. Sessions last 30 days. Changing someone's password or disabling their account signs them out immediately; changing `WIREHEAD_ERP_PASSWORD` signs everybody out.
 - After 10 wrong passwords for one account, sign-in to that account is blocked for 15 minutes.
 - Team chat attachments (up to 15 MB each) are stored in PostgreSQL, so the normal backups include them. Only images open in the browser; every other file is downloaded.
 - The application connects to PostgreSQL as a restricted account (`APP_DB_USER`, default `dbrepairs_app`). It is not a superuser, so a crafted backup file cannot run commands on the server.
-- The connection is plain HTTP. Keep DBRepairs on the shop network. For remote access use a VPN, or a reverse proxy that adds HTTPS.
+- The connection is plain HTTP. Keep wirehead-erp on the shop network. For remote access use a VPN, or a reverse proxy that adds HTTPS.
 
 ### Upgrading from 0.3
 
-Sign in with the username `admin` and your existing `DBREPAIRS_PASSWORD`. Nothing else changes in `.env`.
+Sign in with the username `admin` and your existing `WIREHEAD_ERP_PASSWORD`. Nothing else changes in `.env`.
 
 ### Upgrading from 0.2
 
-Add `APP_DB_PASSWORD` and `DBREPAIRS_PASSWORD` to `.env` (or the Portainer stack), then run `docker compose up -d --build`. The `db-init` step moves ownership of the existing tables to the restricted account. Your data is kept.
+Add `APP_DB_PASSWORD` and `WIREHEAD_ERP_PASSWORD` to `.env` (or the Portainer stack), then run `docker compose up -d --build`. The `db-init` step moves ownership of the existing tables to the restricted account. Your data is kept.
 
 ## Portainer
 
@@ -44,9 +49,9 @@ Deploy the repository as a Git stack so that Portainer has the Dockerfiles and b
 
 - `POSTGRES_PASSWORD` (required, database administrator);
 - `APP_DB_PASSWORD` (required, restricted application account);
-- `DBREPAIRS_PASSWORD` (required, sign-in password, at least 8 characters);
+- `WIREHEAD_ERP_PASSWORD` (required, sign-in password, at least 8 characters);
 - `APP_DB_USER` (default `dbrepairs_app`);
-- `DBREPAIRS_PORT` (default `8080`);
+- `WIREHEAD_ERP_PORT` (default `8080`);
 - `POSTGRES_DB` and `POSTGRES_USER` (both default to `dbrepairs`);
 - `BACKUP_INTERVAL_SECONDS` (default one day);
 - `BACKUP_RETENTION_DAYS` (default 14 days);
@@ -56,7 +61,7 @@ After deployment, `db`, `api`, `web` and `backup` should be healthy or running. 
 
 ## Install on phones and tablets
 
-DBRepairs can be added to the home screen and opens like an app, full screen, with your logo as its icon. This needs HTTPS, which Tailscale Serve provides (`https://yourmachine.your-tailnet.ts.net`). Over plain `http://` the site still works in the browser, but it cannot be installed.
+wirehead-erp can be added to the home screen and opens like an app, full screen, with your logo as its icon. This needs HTTPS, which Tailscale Serve provides (`https://yourmachine.your-tailnet.ts.net`). Over plain `http://` the site still works in the browser, but it cannot be installed.
 
 - **iPhone / iPad (Safari):** open the link, tap **Share**, then **Add to Home Screen**.
 - **Android (Chrome):** open the link, tap the **⋮** menu, then **Install app** (or **Add to Home screen**).
@@ -68,9 +73,9 @@ Only the app's screens and styles are stored on the device. Customer and repair 
 
 ## TrueNAS SCALE 25.10
 
-The ready-to-paste configuration is `compose.truenas.yaml`. It uses port `31500` and the images that this repository's GitHub Actions workflow publishes to GitHub Container Registry (`ghcr.io/egod21/dbrepairs-api` and `ghcr.io/egod21/dbrepairs-web`).
+The ready-to-paste configuration is `compose.truenas.yaml`. It uses port `31500` and the images that this repository's GitHub Actions workflow publishes to GitHub Container Registry (`ghcr.io/egod21/wirehead-erp-api` and `ghcr.io/egod21/wirehead-erp-web`).
 
-The images are published when a change is merged into `main`. GitHub makes new packages private. Make them public once: on GitHub open your profile → **Packages** → `dbrepairs-api` → **Package settings** → **Change visibility** → **Public**. Repeat for `dbrepairs-web`.
+The images are published when a change is merged into `main`. GitHub makes new packages private. Make them public once: on GitHub open your profile → **Packages** → `wirehead-erp-api` → **Package settings** → **Change visibility** → **Public**. Repeat for `wirehead-erp-web`.
 
 Before installing the app, create three datasets under the `Apps` pool using the **Apps** dataset preset:
 
@@ -100,9 +105,9 @@ In TrueNAS:
 
 To update later, change the version number on both `image:` lines (for example `0.6.0` → `0.7.0`) and save.
 
-The optional features in [Optional features (0.7)](#optional-features-07) work the same way on TrueNAS: put the values on the `api` service's `environment:` lines in the YAML (the off-site rclone service is for the plain Docker Compose setup; on TrueNAS use **Data Protection → Cloud Sync Tasks** on the `dbrepairs-backups` and `dbrepairs-photos` datasets instead).
+The optional features in [Optional features (0.7)](#optional-features-07) work the same way on TrueNAS: put the values on the `api` service's `environment:` lines in the YAML (the off-site rclone service is for the plain Docker Compose setup; on TrueNAS use **Data Protection → Cloud Sync Tasks** on the `wirehead-erp-backups` and `wirehead-erp-photos` datasets instead).
 
-TrueNAS custom YAML apps currently use a generic icon in the Apps list. The DBRepairs web interface and browser favicon use `dbrepairs-icon-square.png`.
+TrueNAS custom YAML apps currently use a generic icon in the Apps list. The wirehead-erp web interface and browser favicon use `wirehead-erp-icon-square.png`.
 
 ## Backups
 
@@ -114,7 +119,7 @@ The web interface can restore these `.dump` files with **Settings → Restore ba
 
 ### Portable SQLite/PostgreSQL backups
 
-Use **Settings → Portable backup** to create a `.dbrepairs` file. Unlike the native `.db` and `.dump` formats, this application-level archive works in both directions:
+Use **Settings → Portable backup** to create a `.wirehead-erp` file. Unlike the native `.db` and `.dump` formats, this application-level archive works in both directions:
 
 ```text
 Desktop SQLite → Server PostgreSQL
@@ -123,7 +128,7 @@ Server PostgreSQL → Desktop SQLite
 
 It includes company settings and logo, repair statuses, customers, repairs and complete status history. Restoring replaces all current application data after automatically creating a native safety backup. The archive is validated before replacement and imported in one database transaction.
 
-Use native backups for disaster recovery of the same database engine. Use portable backups to move or clone DBRepairs data between desktop and server editions.
+Use native backups for disaster recovery of the same database engine. Use portable backups to move or clone wirehead-erp data between desktop and server editions.
 
 List automatic backups:
 
@@ -134,15 +139,15 @@ docker compose exec backup sh -c 'ls -lh /backups'
 Copy one to the current directory:
 
 ```bash
-docker compose cp backup:/backups/DBRepairs-YYYYMMDD-HHMMSS.dump ./DBRepairs.dump
+docker compose cp backup:/backups/DBRepairs-YYYYMMDD-HHMMSS.dump ./wirehead-erp.dump
 ```
 
 Restore into an empty or deliberately replaceable database during a maintenance window:
 
 ```bash
 docker compose stop web api backup
-docker compose cp ./DBRepairs.dump db:/tmp/DBRepairs.dump
-docker compose exec db pg_restore --clean --if-exists --no-owner --no-privileges -U dbrepairs_app -d dbrepairs /tmp/DBRepairs.dump
+docker compose cp ./wirehead-erp.dump db:/tmp/wirehead-erp.dump
+docker compose exec db pg_restore --clean --if-exists --no-owner --no-privileges -U dbrepairs_app -d dbrepairs /tmp/wirehead-erp.dump
 docker compose start api backup web
 ```
 
@@ -173,17 +178,17 @@ sudo mkdir -p /srv/dbrepairs-photos && sudo chown 1000:1000 /srv/dbrepairs-photo
 docker compose up -d
 ```
 
-**Back up photos.** Database backups (`.dump` and `.dbrepairs`) do **not** include photos. Copy them into one file with:
+**Back up photos.** Database backups (`.dump` and `.wirehead-erp`) do **not** include photos. Copy them into one file with:
 
 ```bash
-docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/dbrepairs-photos.tgz -C /photos .
+docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/out alpine tar czf /out/wirehead-erp-photos.tgz -C /photos .
 ```
 
 Restore that file into the volume (stop the API first):
 
 ```bash
 docker compose stop api
-docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/in alpine tar xzf /in/dbrepairs-photos.tgz -C /photos
+docker run --rm -v dbrepairs_repair_photos:/photos -v "$PWD":/in alpine tar xzf /in/wirehead-erp-photos.tgz -C /photos
 docker compose start api
 ```
 
@@ -230,7 +235,7 @@ Keep a copy of the key somewhere safe (a password manager). **If the key is lost
 
 ### Email and text messages
 
-Without these settings, email buttons open your own email app, as before. With them, DBRepairs sends the message itself and keeps a copy under **Messages sent** on the repair and the customer.
+Without these settings, email buttons open your own email app, as before. With them, wirehead-erp sends the message itself and keeps a copy under **Messages sent** on the repair and the customer.
 
 ```ini
 SMTP_HOST=smtp.office365.com     # or smtp.gmail.com, your host's SMTP server…
@@ -250,10 +255,10 @@ Then in **Settings → Notifications** the channels show *ready*, and you can tu
 
 Each repair can have a private link like `https://shop.tail1234.ts.net:8443/status/Xk3…` that shows the customer the repair number, device, status, dates and any balance due. Nothing else becomes public.
 
-The rest of DBRepairs stays private on your tailnet. Tailscale Funnel publishes **only the `/status` path** to the internet, on port 8443 (your normal Tailscale Serve address on 443 is unchanged):
+The rest of wirehead-erp stays private on your tailnet. Tailscale Funnel publishes **only the `/status` path** to the internet, on port 8443 (your normal Tailscale Serve address on 443 is unchanged):
 
 ```bash
-# on the DBRepairs server, once
+# on the wirehead-erp server, once
 sudo tailscale funnel --bg --https=8443 --set-path=/status http://127.0.0.1:8080/status
 tailscale funnel status          # shows the public address
 ```
@@ -265,7 +270,7 @@ Funnel must be allowed for this machine in the Tailscale admin console (Access c
 Each person opens **Settings → My account → Phone notifications → Turn on for this device**, on each phone or computer. They are notified when a repair is assigned to them, when a chat message arrives and when a repair is about to miss its SLA.
 
 - This needs HTTPS, which Tailscale Serve already gives you.
-- On iPhone and iPad (iOS 16.4+), first add DBRepairs to the Home Screen (Share → Add to Home Screen) and turn notifications on from the installed app.
+- On iPhone and iPad (iOS 16.4+), first add wirehead-erp to the Home Screen (Share → Add to Home Screen) and turn notifications on from the installed app.
 - Nothing needs to be configured on the server: it creates its own signing keys on first use.
 
 ### Calendar feeds

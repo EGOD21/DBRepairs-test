@@ -121,7 +121,7 @@ export default function InvoicePage({ id }: { id: number }) {
   const firstName = (doc.customer_type === "commercial" ? doc.customer_contact : doc.customer_name)?.split(/\s+/)[0] ?? "";
   const link = isInvoice ? paymentLink(settings["billing.paymentLink"], doc) : null;
   const emailHref = mailtoLink(doc.customer_email,
-    fill(t(isInvoice ? "billing.email.invoiceSubject" : "billing.email.estimateSubject"), { number: doc.number, company: settings["office.companyName"] || "DBRepairs" }),
+    fill(t(isInvoice ? "billing.email.invoiceSubject" : "billing.email.estimateSubject"), { number: doc.number, company: settings["office.companyName"] || "wirehead-erp" }),
     fill(t(isInvoice ? "billing.email.invoiceBody" : "billing.email.estimateBody"), {
       name: firstName, number: doc.number, total: formatMoney(doc.total), balance: formatMoney(Math.max(0, doc.balance)), due: formatPlainDate(doc.due_date),
       link: link ? `\n${t("billing.payOnline")}: ${link}\n` : "", instructions: isInvoice && settings["billing.paymentInstructions"] ? `\n${settings["billing.paymentInstructions"]}\n` : "",

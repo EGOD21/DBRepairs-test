@@ -1,6 +1,15 @@
-# DBRepairs
+# wirehead-erp
 
-DBRepairs is a simple, open-source repair-shop manager focused on the practical day-to-day workflow of repair workshops and service centres.
+> [!WARNING]
+> **Keep the Docker Compose project name `dbrepairs`.** The product is wirehead-erp. A different project name creates separate volumes and can leave the shop looking empty and backups reading the wrong data. Keep the existing stack, database credentials, mounts and backup destination. Never override the project name with `-p wirehead-erp` or a different `COMPOSE_PROJECT_NAME`.
+>
+> **Keep MCP off the shop address.** Never route `/mcp` through the shop hostname, its Tailscale Serve configuration or customer-facing proxies. Use stdio until the deployment operator supplies a separate private address restricted to agent hosts. Keep the HTTP bridge on loopback behind that private endpoint and retain bearer authentication.
+
+[Agent control and upgrade instructions](mcp/README.md) · Read before upgrading an existing installation.
+
+Derived from DBRepairs under GPL-3.0. Modified by the wirehead-erp project on 2026-12-30.
+
+wirehead-erp is a simple, open-source repair-shop manager focused on the practical day-to-day workflow of repair workshops and service centres.
 
 The project is a clean rewrite with a shared React/TypeScript interface. It can run as a Tauri 2 desktop application with local SQLite, or as a Docker server with a central PostgreSQL database.
 
@@ -99,7 +108,7 @@ Live overview with:
 - **Communication:** email and SMS sent from the server, automatic "received" and "ready" messages, an optional public status page for customers, and phone notifications for staff.
 - **Tools:** camera barcode scanning, checklists for repair procedures, a searchable knowledge base, reports with charts, and an activity log of who changed what.
 - Manual and scheduled PostgreSQL backups with configurable retention, plus an optional off-site copy with rclone.
-- Portable `.dbrepairs` backups for two-way transfer between SQLite and PostgreSQL.
+- Portable `.wirehead-erp` backups for two-way transfer between SQLite and PostgreSQL.
 
 ## Technology
 
@@ -119,7 +128,7 @@ Live overview with:
 Download the `.deb` package and install it with:
 
 ```bash
-sudo apt install ./DBRepairs_0.7.0_amd64.deb
+sudo apt install ./wirehead-erp_0.7.0_amd64.deb
 ```
 
 ### Fedora / RHEL compatible distributions
@@ -127,7 +136,7 @@ sudo apt install ./DBRepairs_0.7.0_amd64.deb
 Download the `.rpm` package and install it with your distribution package manager, for example:
 
 ```bash
-sudo dnf install ./DBRepairs-0.7.0-1.x86_64.rpm
+sudo dnf install ./wirehead-erp-0.7.0-1.x86_64.rpm
 ```
 
 ## Development
@@ -149,7 +158,7 @@ Native packages should normally be built on the target operating system or throu
 
 ### Server / Docker
 
-Copy `.env.example` to `.env`, replace the three passwords (`POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and the sign-in password `DBREPAIRS_PASSWORD`), then run:
+Copy `.env.example` to `.env`, replace the three passwords (`POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and the sign-in password `WIREHEAD_ERP_PASSWORD`), then run:
 
 ```bash
 docker compose up -d --build
@@ -163,7 +172,7 @@ The desktop edition uses a local SQLite database. Application data is stored in 
 
 Use the built-in backup function before moving or reinstalling systems.
 
-The server edition stores shared data in its PostgreSQL Docker volume, and repair photos as files in a separate `repair_photos` volume (see [docker/README.md](docker/README.md#repair-photos)). Desktop and server data remain independent until a portable `.dbrepairs` backup is explicitly restored. This format transfers settings, statuses, customers, repairs and status history in either direction between SQLite and PostgreSQL.
+The server edition stores shared data in its PostgreSQL Docker volume, and repair photos as files in a separate `repair_photos` volume (see [docker/README.md](docker/README.md#repair-photos)). Desktop and server data remain independent until a portable `.wirehead-erp` backup is explicitly restored. This format transfers settings, statuses, customers, repairs and status history in either direction between SQLite and PostgreSQL.
 
 ## Translation
 
@@ -183,4 +192,4 @@ The application uses one global language for the interface, forms, statuses and 
 
 ## License
 
-DBRepairs is licensed under GPL-3.0. See `LICENSE`.
+wirehead-erp is licensed under GPL-3.0. See `LICENSE`.

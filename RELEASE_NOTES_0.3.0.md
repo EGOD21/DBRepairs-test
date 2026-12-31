@@ -1,19 +1,19 @@
-# DBRepairs 0.3.0
+# wirehead-erp 0.3.0
 
-DBRepairs 0.3 secures the server edition and fixes several data issues found in a code review.
+wirehead-erp 0.3 secures the server edition and fixes several data issues found in a code review.
 
 ## Server edition: security
 
-- Sign-in with a shared shop password (`DBREPAIRS_PASSWORD`). Every API route except the health check now requires a session.
+- Sign-in with a shared shop password (`WIREHEAD_ERP_PASSWORD`). Every API route except the health check now requires a session.
 - Sessions use an HttpOnly, SameSite=Strict cookie that lasts 30 days. Changing the password signs everybody out.
 - Repeated wrong passwords are throttled: 10 failures from one address block it for 15 minutes.
 - Requests that browsers mark as coming from another website are refused.
-- The application now uses a restricted PostgreSQL account (`APP_DB_USER`, default `dbrepairs_app`). Previously it used the superuser, so a crafted backup file restored through the web interface could run commands on the database server.
+- The application now uses a restricted PostgreSQL account (`APP_DB_USER`, default `wirehead_erp_app`). Previously it used the superuser, so a crafted backup file restored through the web interface could run commands on the database server.
 - A new `db-init` step creates that account and moves existing tables to it. Data is kept.
 - The API refuses to start while any password is still the example value.
 - The web server sends a Content-Security-Policy and other security headers.
 
-**Upgrading:** add `APP_DB_PASSWORD` and `DBREPAIRS_PASSWORD` to your `.env`, Portainer stack or TrueNAS YAML. See `docker/README.md`.
+**Upgrading:** add `APP_DB_PASSWORD` and `WIREHEAD_ERP_PASSWORD` to your `.env`, Portainer stack or TrueNAS YAML. See `docker/README.md`.
 
 ## Deployment
 

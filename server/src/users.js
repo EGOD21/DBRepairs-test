@@ -45,7 +45,7 @@ export async function listUsers(pool) {
 }
 
 /**
- * Keeps the built-in "admin" account in step with DBREPAIRS_PASSWORD. When the
+ * Keeps the built-in "admin" account in step with WIREHEAD_ERP_PASSWORD. When the
  * environment password changes, the stored hash is replaced and old admin
  * sessions end.
  */

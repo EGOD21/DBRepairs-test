@@ -145,7 +145,7 @@ export async function sendMail(config, { to, subject, text, replyTo }) {
   const message = buildMessage({ from: config.from, to: recipients, replyTo, subject, text });
   const socket = await connect(config);
   const smtp = new Connection(socket, config.timeoutMs);
-  const helloName = os.hostname().replace(/[^A-Za-z0-9.-]/g, "") || "dbrepairs";
+  const helloName = os.hostname().replace(/[^A-Za-z0-9.-]/g, "") || "wirehead-erp";
   try {
     await smtp.command(null, [220]);
     let hello = await smtp.command(`EHLO ${helloName}`, [250]);

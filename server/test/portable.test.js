@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PortableBackupError, validatePortableBackup } from "../src/portable.js";
 
-const empty = { format:"dbrepairs-portable",version:1,createdAt:"2026-08-21T12:00:00.000Z",sourceEngine:"sqlite",data:{settings:[],statuses:[{id:1,code:"RECEIVED",label_key:"status.received",sort_order:10,active:true}],customers:[],repairs:[],history:[]} };
+const empty = { format:"wirehead-erp-portable",version:1,createdAt:"2026-08-21T12:00:00.000Z",sourceEngine:"sqlite",data:{settings:[],statuses:[{id:1,code:"RECEIVED",label_key:"status.received",sort_order:10,active:true}],customers:[],repairs:[],history:[]} };
 
 test("portable backup accepts a valid empty archive", () => {
   assert.equal(validatePortableBackup(empty).sourceEngine, "sqlite");
+  assert.equal(validatePortableBackup({ ...empty, format: "dbrepairs-portable" }).sourceEngine, "sqlite");
 });
 
 test("portable backup rejects unsupported versions", () => {

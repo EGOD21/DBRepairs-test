@@ -66,7 +66,7 @@ async function post<T>(path: string, body: Blob, headers: Record<string, string>
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
     try { message = (await response.json() as { error?: string }).error || message; } catch { /* keep status */ }
-    if (response.status === 401) window.dispatchEvent(new Event("dbrepairs:unauthorized"));
+    if (response.status === 401) window.dispatchEvent(new Event("wirehead-erp:unauthorized"));
     throw new Error(message);
   }
   return response.status === 204 ? undefined : response.json() as Promise<T>;

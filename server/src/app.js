@@ -1,3 +1,4 @@
+import { registerProjects } from "./projects.js";
 import Fastify from "fastify";
 import { createPostgresBackup, isPostgresBackup, restorePostgresBackup } from "./backup.js";
 import { customerInput, partInput, pathId, repairInput, SETTING_LIMITS, settingsInput, ValidationError } from "./validation.js";
@@ -7,7 +8,7 @@ import { ADMIN_USERNAME, findUserById, findUserByUsername, hashPassword, listUse
 import { registerChatRoutes } from "./chat.js";
 import { createPhotoStore, registerPhotoRoutes, removeFiles, startAutoPrune } from "./photos.js";
 import { audit, diff, registerAuditRoutes } from "./audit.js";
-import { invoiceSelect, registerBillingRoutes } from "./billing.js";
+import { transaction, invoiceSelect, registerBillingRoutes } from "./billing.js";
 import { registerContractRoutes, slaHours, startScheduler } from "./contracts.js";
 import { registerReportRoutes } from "./reports.js";
 import { registerRecordRoutes } from "./records.js";
@@ -76,6 +77,14 @@ const appIcons = {
   "apple-touch-icon.png": { key: "app.iconApple", fallback: "/icons/apple-touch-icon.png" },
 };
 
+function mergePatch(current, body, extra = []) {
+  if (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length ||
+      Object.keys(body).some(key => !Object.hasOwn(current, key) && !extra.includes(key))) {
+    throw new ValidationError("Supply only editable fields");
+  }
+  return { ...current, ...body };
+}
+
 function replyNotFound(reply) {
   return reply.code(404).send({ error: "Not found" });
 }
@@ -135,6 +144,8 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     return reply.code(500).send({ error: "Internal server error" });
   });
 
+  registerProjects(app, pool, requireAdmin);
+
   app.get("/api/health", async () => {
     if (restoring) return { status: "restoring" };
     await pool.query("SELECT 1");
@@ -188,7 +199,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
       return reply.code(400).send({ error: "You cannot disable or demote this account" });
     }
     if (existing.username === ADMIN_USERNAME && input.password) {
-      return reply.code(400).send({ error: "The admin password is set with DBREPAIRS_PASSWORD on the server" });
+      return reply.code(400).send({ error: "The admin password is set with WIREHEAD_ERP_PASSWORD on the server" });
     }
     const endSessions = Boolean(input.password) || !input.active || input.role !== existing.role;
     await pool.query(`UPDATE users SET display_name=$1, role=$2, active=$3, password_hash=COALESCE($4, password_hash),
@@ -201,7 +212,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
   });
 
   app.put("/api/me/password", async (request, reply) => {
-    if (request.user.username === ADMIN_USERNAME) return reply.code(400).send({ error: "The admin password is set with DBREPAIRS_PASSWORD on the server" });
+    if (request.user.username === ADMIN_USERNAME) return reply.code(400).send({ error: "The admin password is set with WIREHEAD_ERP_PASSWORD on the server" });
     const user = await findUserByUsername(pool, request.user.username);
     if (!(await verifyPassword(request.body?.currentPassword, user.password_hash))) return reply.code(400).send({ error: "The current password is wrong" });
     const password = newPassword(request.body?.newPassword);
@@ -268,17 +279,22 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     return reply.code(201).send({ id: result.rows[0].id });
   });
 
-  app.put("/api/customers/:id", async (request, reply) => {
+  app.route({ method: ["PUT", "PATCH"], url: "/api/customers/:id", handler: async (request, reply) => {
     const id = pathId(request.params.id);
-    const input = customerInput(request.body);
-    const before = (await pool.query("SELECT * FROM customers WHERE id=$1", [id])).rows[0];
-    if (!before) return replyNotFound(reply);
-    await pool.query(`UPDATE customers SET (${customerColumns}, updated_at) =
-      ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now()) WHERE id=$17`, [...customerValues(input), id]);
-    const after = Object.fromEntries(customerColumns.split(", ").map((column, index) => [column, customerValues(input)[index]]));
-    await audit(pool, request, { action: "update", entity: "customer", entityId: id, customerId: id, summary: `Customer ${input.name} updated`, changes: diff(before, after) });
+    await transaction(pool, async client => {
+      const before = (await client.query("SELECT * FROM customers WHERE id=$1 FOR UPDATE", [id])).rows[0];
+      if (!before) throw Object.assign(new Error("Not found"), { statusCode: 404 });
+      const columns = customerColumns.split(", ");
+      const current = Object.fromEntries(columns.map(key => [key.replace(/_([a-z])/g, (_, c) => c.toUpperCase()), before[key]]));
+      const input = customerInput(request.method === "PATCH" ? mergePatch(current, request.body) : request.body);
+      const values = customerValues(input);
+      await client.query(`UPDATE customers SET (${customerColumns}, updated_at) =
+        ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now()) WHERE id=$17`, [...values, id]);
+      const after = Object.fromEntries(columns.map((column, index) => [column, values[index]]));
+      await audit(client, request, { action: "update", entity: "customer", entityId: id, customerId: id, summary: `Customer ${input.name} updated`, changes: diff(before, after) });
+    });
     return reply.code(204).send();
-  });
+  } });
 
   app.delete("/api/customers/:id", async (request, reply) => {
     const id = pathId(request.params.id);
@@ -356,9 +372,8 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     }
   });
 
-  app.put("/api/repairs/:id", async (request, reply) => {
+  app.route({ method: ["PUT", "PATCH"], url: "/api/repairs/:id", handler: async (request, reply) => {
     const id = pathId(request.params.id);
-    const input = repairInput(request.body, true);
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -367,6 +382,12 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
         await client.query("ROLLBACK");
         return replyNotFound(reply);
       }
+      const previous = current.rows[0];
+      const keys = [...repairColumns.split(","), "diagnosis", "work_performed", "final_value"];
+      const defaults = Object.fromEntries(keys.map(key => [key, previous[key]]));
+      const input = repairInput(request.method === "PATCH"
+        ? mergePatch(defaults, request.body, ["asset_id", "data_backup", "intake_checklist", "statusNote"])
+        : request.body, true);
       await client.query(`UPDATE repairs SET (${repairColumns},diagnosis,work_performed,final_value,updated_at) =
         ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,now()),
         closed_at=CASE WHEN (SELECT code FROM repair_statuses WHERE id=$2) IN ('DELIVERED','CANCELLED') THEN COALESCE(closed_at,now()) ELSE NULL END
@@ -402,7 +423,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     } finally {
       client.release();
     }
-  });
+  } });
 
   // Status history and parts are removed with the repair (ON DELETE CASCADE).
   // Photos are deleted with ?photos=delete; otherwise they are kept as archived
@@ -536,13 +557,13 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
 
   app.get("/api/settings", async () => readSettings(settingKeys));
 
-  // Web app manifest: lets phones install DBRepairs with the shop's name, colors and logo.
+  // Web app manifest: lets phones install wirehead-erp with the shop's name, colors and logo.
   app.get("/api/app/manifest.webmanifest", async (_request, reply) => {
     const settings = await readSettings(["office.companyName", "ui.theme"]);
     let theme = {};
     try { theme = JSON.parse(settings["ui.theme"] || "{}"); } catch { /* default colors */ }
     const color = (value, fallback) => (typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback);
-    const name = settings["office.companyName"] || "DBRepairs";
+    const name = settings["office.companyName"] || "wirehead-erp";
     return reply.header("Content-Type", "application/manifest+json").header("Cache-Control", "no-cache").send(JSON.stringify({
       name,
       short_name: name.length > 14 ? name.slice(0, 14).trim() : name,
@@ -566,7 +587,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     }));
   });
 
-  // Serves the logo-based icon when one was made, otherwise the default DBRepairs icon.
+  // Serves the logo-based icon when one was made, otherwise the default wirehead-erp icon.
   app.get("/api/app/:file", async (request, reply) => {
     const icon = appIcons[request.params.file];
     if (!icon) return replyNotFound(reply);
@@ -605,7 +626,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     return reply
       .header("Content-Type", "application/octet-stream")
-      .header("Content-Disposition", `attachment; filename=DBRepairs-${stamp}.dump`)
+      .header("Content-Disposition", `attachment; filename=wirehead-erp-${stamp}.dump`)
       .send(backup);
   });
 
@@ -630,8 +651,8 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     const archive = await exportPortableBackup(pool);
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     return reply
-      .header("Content-Type", "application/vnd.dbrepairs.backup+json")
-      .header("Content-Disposition", `attachment; filename=DBRepairs-portable-${stamp}.dbrepairs`)
+      .header("Content-Type", "application/vnd.wirehead-erp.backup+json")
+      .header("Content-Disposition", `attachment; filename=wirehead-erp-portable-${stamp}.wirehead-erp`)
       .send(JSON.stringify(archive));
   });
 

@@ -1,6 +1,6 @@
-# DBRepairs 0.2.0
+# wirehead-erp 0.2.0
 
-DBRepairs 0.2 introduces the central Server/Docker edition while preserving the standalone SQLite desktop application.
+wirehead-erp 0.2 introduces the central Server/Docker edition while preserving the standalone SQLite desktop application.
 
 ## Server edition
 
@@ -12,7 +12,7 @@ DBRepairs 0.2 introduces the central Server/Docker edition while preserving the 
 
 ## Portable backups
 
-- New versioned `.dbrepairs` portable backup format.
+- New versioned `.wirehead-erp` portable backup format.
 - Two-way data transfer between SQLite desktop and PostgreSQL server editions.
 - Includes company settings and logo, statuses, customers, repairs and complete status history.
 - Validates relationships and identifiers before replacing data.

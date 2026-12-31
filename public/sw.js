@@ -1,7 +1,7 @@
-// DBRepairs service worker: makes the web app installable and quick to open.
+// wirehead-erp service worker: makes the web app installable and quick to open.
 // Only the app's own files are cached. Data under /api/ always comes from the
 // server, so customer information is never stored on the device by this worker.
-const CACHE = "dbrepairs-shell-v2";
+const CACHE = "wirehead-erp-shell-v2";
 const SHELL = ["/", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -20,6 +20,8 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  // Never serve the cached shop shell for the private agent path.
+  if (/^\/mcp(?:\/|$)/i.test(url.pathname)) return;
   // Customer status pages are separate pages, never the app.
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/status/")) return;
 
@@ -54,8 +56,8 @@ self.addEventListener("fetch", (event) => {
 // Notifications for the team: new chat messages, repairs assigned to you, response deadlines.
 self.addEventListener("push", (event) => {
   let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch { data = { title: "DBRepairs", body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(data.title || "DBRepairs", {
+  try { data = event.data ? event.data.json() : {}; } catch { data = { title: "wirehead-erp", body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(data.title || "wirehead-erp", {
     body: data.body || "",
     tag: data.tag,
     icon: "/api/app/icon-192.png",

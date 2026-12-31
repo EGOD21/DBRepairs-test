@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const SESSION_COOKIE = "dbrepairs_session";
+export const SESSION_COOKIE = "wirehead-erp_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 function sha256(value) {
@@ -13,9 +13,9 @@ export function passwordMatches(candidate, expected) {
 }
 
 // Sessions are signed with a key derived from the admin password (and the
-// optional SESSION_SECRET), so changing DBREPAIRS_PASSWORD signs everybody out.
+// optional SESSION_SECRET), so changing WIREHEAD_ERP_PASSWORD signs everybody out.
 export function createSessionKey(password, secret = "") {
-  return createHmac("sha256", "dbrepairs-session-v1").update(`${password}\0${secret}`).digest();
+  return createHmac("sha256", "wirehead-erp-session-v1").update(`${password}\0${secret}`).digest();
 }
 
 function sign(key, payload) {

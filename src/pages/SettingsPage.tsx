@@ -202,7 +202,7 @@ export default function SettingsPage({ section }: { section?: string }) {
         rows = (await listRepairs()).map((r) => [r.id, r.repair_number, r.customer_name, t(r.status_label_key), t(`priority.${r.priority}`), r.device_type, r.brand, r.model, r.serial_number, r.imei, r.reported_fault, r.accessories, r.general_condition, r.diagnosis, r.work_performed, r.technician, r.due_date, r.estimated_value, r.final_value, r.deposit, r.paid ? "✓" : "", r.warranty_days, r.internal_notes, r.opened_at, r.closed_at]);
       }
       const csv = "﻿" + [header, ...rows].map((row) => row.map(csvCell).join(";")).join("\n");
-      const filename = `DBRepairs-${kind}.csv`;
+      const filename = `wirehead-erp-${kind}.csv`;
       if (isServerMode) { downloadTextFile(csv, filename); return filename; }
       return invoke<string>("export_text_file", { filename, content: csv });
     });
@@ -383,7 +383,7 @@ export default function SettingsPage({ section }: { section?: string }) {
                 <h3>{t("settings.portableTitle")}</h3><p className="hint">{t("settings.portableHint")}</p>
                 <div className="page-actions">
                   <button type="button" className="btn" disabled={busy !== ""} onClick={() => void run("portable", exportPortableBackup)}>{busy === "portable" ? t("settings.portableExporting") : t("settings.portableCreate")}</button>
-                  <label className="btn file-button">{busy === "portable-restore" ? t("settings.portableRestoring") : t("settings.portableRestore")}<input type="file" accept=".dbrepairs,application/json" disabled={busy !== ""} onChange={(e) => void restorePortable(e)} /></label>
+                  <label className="btn file-button">{busy === "portable-restore" ? t("settings.portableRestoring") : t("settings.portableRestore")}<input type="file" accept=".wirehead-erp,.dbrepairs,application/json" disabled={busy !== ""} onChange={(e) => void restorePortable(e)} /></label>
                 </div>
               </div>
               <div style={{ display: "grid", gap: 8 }}>

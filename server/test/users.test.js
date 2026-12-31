@@ -20,7 +20,7 @@ test("user input requires a valid username and an 8+ character password", () => 
   assert.equal(userInput({ displayName: "Sam", role: "tech" }, { creating: false }).password, null);
 });
 
-test("the admin account follows DBREPAIRS_PASSWORD", async () => {
+test("the admin account follows WIREHEAD_ERP_PASSWORD", async () => {
   const queries = [];
   let row = null;
   const pool = { async query(sql, params) {

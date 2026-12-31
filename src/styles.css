@@ -1,4 +1,4 @@
-/* DBRepairs interface. Every color and font comes from the theme variables,
+/* wirehead-erp interface. Every color and font comes from the theme variables,
    which Settings → Appearance edits (see src/theme/theme.ts). Defaults are
    HubSpot's product palette in a flat, shadcn-style layout: thin borders,
    no gradients, no heavy shadows. */

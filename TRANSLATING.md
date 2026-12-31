@@ -1,4 +1,4 @@
-# Translating DBRepairs
+# Translating wirehead-erp
 
 Translations are intentionally simple.
 
@@ -6,7 +6,7 @@ Translations are intentionally simple.
 2. Translate only the values. Never change the keys on the left.
 3. Add the language to `supportedLocales` and `dictionaries` in `src/i18n/I18nProvider.tsx`.
 4. Keep files encoded as UTF-8.
-5. If a translation key is missing, DBRepairs falls back to English.
+5. If a translation key is missing, wirehead-erp falls back to English.
 
 Example:
 

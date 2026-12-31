@@ -22,10 +22,10 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, updateLocale] = useState(() => localStorage.getItem("dbrepairs.locale") || "pt-PT");
+  const [locale, updateLocale] = useState(() => localStorage.getItem("wirehead-erp.locale") || "pt-PT");
   const setLocale = (next: string) => {
     if (!dictionaries[next]) return;
-    localStorage.setItem("dbrepairs.locale", next);
+    localStorage.setItem("wirehead-erp.locale", next);
     document.documentElement.lang = next;
     updateLocale(next);
   };

@@ -42,7 +42,7 @@ export function isPostgresBackup(data) {
 
 export async function restorePostgresBackup(database, data) {
   if (!isPostgresBackup(data)) throw new Error("Invalid PostgreSQL custom-format backup");
-  const directory = await mkdtemp(join(tmpdir(), "dbrepairs-restore-"));
+  const directory = await mkdtemp(join(tmpdir(), "wirehead-erp-restore-"));
   const path = join(directory, "restore.dump");
   try {
     await writeFile(path, data, { mode: 0o600 });

@@ -124,7 +124,7 @@ test("the installable-app manifest and icons are public", async (t) => {
   const body = manifest.json();
   assert.equal(body.display, "standalone");
   assert.ok(body.icons.some((icon) => icon.purpose === "maskable"));
-  // With no logo saved yet, icons fall back to the bundled DBRepairs icons.
+  // With no logo saved yet, icons fall back to the bundled wirehead-erp icons.
   const icon = await app.inject({ method: "GET", url: "/api/app/icon-192.png" });
   assert.equal(icon.statusCode, 302);
   assert.equal(icon.headers.location, "/icons/icon-192.png");
