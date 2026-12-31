@@ -8,6 +8,8 @@ export type Route =
   | { name: "repair"; id: number }
   | { name: "customers"; filter?: string }
   | { name: "customer"; id: number }
+  | { name: "leads"; view?: string }
+  | { name: "lead"; id: number }
   | { name: "parts" }
   | { name: "chat" }
   | { name: "billing"; tab?: string }
@@ -26,6 +28,7 @@ export function parseRoute(hash: string): Route {
   switch (section) {
     case "repairs": return id && Number.isInteger(number) && number > 0 ? { name: "repair", id: number } : { name: "repairs", filter };
     case "customers": return id && Number.isInteger(number) && number > 0 ? { name: "customer", id: number } : { name: "customers", filter };
+    case "leads": return id && Number.isInteger(number) && number > 0 ? { name: "lead", id: number } : { name: "leads", view: id };
     case "parts": return { name: "parts" };
     case "chat": return { name: "chat" };
     case "reports": return { name: "reports" };
@@ -46,6 +49,8 @@ export function href(route: Route): string {
     case "repair": return `#/repairs/${route.id}`;
     case "customers": return route.filter ? `#/customers?filter=${encodeURIComponent(route.filter)}` : "#/customers";
     case "customer": return `#/customers/${route.id}`;
+    case "leads": return route.view ? `#/leads/${route.view}` : "#/leads";
+    case "lead": return `#/leads/${route.id}`;
     case "parts": return "#/parts";
     case "chat": return "#/chat";
     case "billing": return route.tab ? `#/billing/${route.tab}` : "#/billing";

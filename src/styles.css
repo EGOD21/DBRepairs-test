@@ -822,3 +822,18 @@ table.compact td, table.compact th { padding-top: 8px; padding-bottom: 8px; }
 .scanner-frame::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ff5a4f; }
 .scanner-hint { margin: 0; padding: 12px 16px 18px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, .85); }
 textarea.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+
+/* Leads: a column per stage */
+.lead-board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); overflow-x: auto; }
+.lead-column { display: grid; grid-template-rows: auto minmax(0, 1fr); border-right: 1px solid var(--border-soft); min-width: 0; }
+.lead-column:last-child { border-right: 0; }
+.lead-column.over { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.lead-column h2 { font-size: 14px; padding: 12px; border-bottom: 1px solid var(--border-soft); }
+.lead-cards { display: grid; gap: 8px; padding: 10px; align-content: start; max-height: calc(100vh - 300px); min-height: 200px; overflow-y: auto; }
+.lead-card { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: grab; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.lead-card a { color: var(--foreground); }
+.lead-card select.input { min-height: 28px; height: 28px; padding: 0 6px; font-size: 12px; }
+.reachout-form, .lead-next { display: grid; gap: 14px; }
+.reachout-form .input[type="date"] { width: auto; }
+.import-skipped { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; font-size: 13px; }
+@media (max-width: 760px) { .lead-board { grid-template-columns: repeat(5, 80vw); scroll-snap-type: x mandatory; } .lead-column { scroll-snap-align: start; } }

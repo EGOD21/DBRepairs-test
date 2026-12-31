@@ -1,4 +1,5 @@
 import { registerProjects } from "./projects.js";
+import { registerLeadRoutes } from "./leads.js";
 import Fastify from "fastify";
 import { createPostgresBackup, isPostgresBackup, restorePostgresBackup } from "./backup.js";
 import { customerInput, partInput, pathId, repairInput, SETTING_LIMITS, settingsInput, ValidationError } from "./validation.js";
@@ -145,6 +146,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
   });
 
   registerProjects(app, pool, requireAdmin);
+  registerLeadRoutes(app, pool, requireAdmin);
 
   app.get("/api/health", async () => {
     if (restoring) return { status: "restoring" };
