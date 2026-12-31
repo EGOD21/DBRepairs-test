@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - run: npm install --ignore-scripts && npm test
+        working-directory: mcp
 
   web-build:
     runs-on: ubuntu-latest
@@ -88,14 +90,14 @@ jobs:
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: ghcr.io/${{ github.repository_owner }}/dbrepairs-${{ matrix.component }}
+          images: ghcr.io/${{ github.repository_owner }}/wirehead-erp-${{ matrix.component }}
           tags: |
             type=raw,value=latest
             type=raw,value=${{ steps.version.outputs.version }}
             type=sha,prefix=sha-
           labels: |
-            org.opencontainers.image.title=DBRepairs ${{ matrix.component }}
-            org.opencontainers.image.description=DBRepairs Server ${{ matrix.component }} image
+            org.opencontainers.image.title=wirehead-erp ${{ matrix.component }}
+            org.opencontainers.image.description=wirehead-erp Server ${{ matrix.component }} image
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
 
@@ -108,14 +110,14 @@ jobs:
           load: ${{ github.event_name == 'pull_request' }}
           tags: |
             ${{ steps.meta.outputs.tags }}
-            ${{ github.event_name == 'pull_request' && format('dbrepairs-{0}:ci', matrix.component) || '' }}
+            ${{ github.event_name == 'pull_request' && format('wirehead-erp-{0}:ci', matrix.component) || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.component }}
           cache-to: type=gha,mode=max,scope=${{ matrix.component }}
 
       - name: Check nginx configuration
         if: matrix.component == 'web' && github.event_name == 'pull_request'
-        run: docker run --rm --add-host api:127.0.0.1 dbrepairs-web:ci /docker-entrypoint.sh nginx -t
+        run: docker run --rm --add-host api:127.0.0.1 wirehead-erp-web:ci /docker-entrypoint.sh nginx -t
 
       # Runs the real web image next to a stand-in API and checks which requests nginx forwards.
       - name: Check nginx routing
@@ -124,7 +126,7 @@ jobs:
           docker network create ci
           docker run -d --name api --network ci python:3-alpine sh -c \
             'mkdir -p /srv/api/app /srv/status && printf from-api > /srv/api/app/icon-192.png && printf status-page > /srv/status/abc && cd /srv && python -m http.server 3000'
-          docker run -d --name web --network ci -p 8080:8080 dbrepairs-web:ci
+          docker run -d --name web --network ci -p 8080:8080 wirehead-erp-web:ci
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
           # App icons live under /api/ and end in .png; they must reach the API, not the static-file rule.
           test "$(curl -s http://127.0.0.1:8080/api/app/icon-192.png)" = "from-api"
