@@ -41,7 +41,7 @@ export default function SchedulePage() {
       <header className="page-header">
         <div><h1>{t("schedule.pageTitle")}</h1><p>{t("schedule.subtitle")}</p></div>
         <div className="page-actions">
-          <button type="button" className="btn" onClick={() => setSubscribing(true)}><Icon name="calendar" size={16} />{t("schedule.subscribe")}</button>
+          <button type="button" className="btn" aria-label={t("schedule.subscribe")} onClick={() => setSubscribing(true)}><Icon name="calendar" size={16} /><span className="hide-mobile">{t("schedule.subscribe")}</span></button>
           <button type="button" className="btn btn-primary" onClick={() => setEditing({ appointment: null })}><Icon name="plus" size={16} />{t("schedule.add")}</button>
         </div>
       </header>

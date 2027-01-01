@@ -22,7 +22,7 @@ export default function LeadsPage({ view }: { view?: string }) {
   const [open, setOpen] = useState<"new" | "import" | null>(null);
   const [full, setFull] = useState<Stage | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
-  const current: View = views.find((v) => v === view) ?? "board";
+  const current: View = views.find((v) => v === view) ?? (window.matchMedia("(max-width: 760px)").matches ? "list" : "board"); // dragging cards needs a mouse
   const today = todayIso();
 
   const load = () => listLeads().then((rows) => { setLeads(rows); setError(""); }).catch(() => setError(t("common.databaseError"))).finally(() => setLoading(false));
@@ -57,17 +57,17 @@ export default function LeadsPage({ view }: { view?: string }) {
     </article>
   );
   const table = (rows: Lead[], empty: string) => rows.length === 0 ? <div className="empty"><strong>{empty}</strong></div> : (
-    <div className="table-wrap"><table className="responsive">
+    <div className="table-wrap"><table className="responsive rows">
       <thead><tr><th>{t("lead.name")}</th><th>{t("lead.industry")}</th><th>{t("lead.town")}</th><th>{t("customer.phone")}</th><th>{t("lead.stage")}</th><th>{t("lead.lastReachout")}</th><th>{t("lead.followUp")}</th></tr></thead>
       <tbody>{rows.map((l) => (
         <tr key={l.id} className="clickable" onClick={() => navigate({ name: "lead", id: l.id })}>
           <td data-label={t("lead.name")} className="cell-title"><strong><a href={href({ name: "lead", id: l.id })}>{l.name}</a></strong>{l.do_not_contact && <div><span className="badge danger">{t("lead.doNotContact")}</span></div>}</td>
-          <td data-label={t("lead.industry")}>{t(`lead.industry.${l.industry}`)}</td>
-          <td data-label={t("lead.town")}>{l.town ?? <span className="muted">—</span>}</td>
-          <td data-label={t("customer.phone")} className="nowrap" onClick={(e) => e.stopPropagation()}>{l.phone ? <a href={telLink(l.phone)}>{l.phone}</a> : <span className="muted">—</span>}</td>
-          <td data-label={t("lead.stage")}><span className={`badge ${l.stage === "won" ? "success" : l.stage === "lost" ? "" : "accent"}`}>{t(`lead.stage.${l.stage}`)}</span></td>
-          <td data-label={t("lead.lastReachout")} className="nowrap">{l.last_channel ? `${t(`reachout.channel.${l.last_channel}`)}, ${formatDay(l.last_reachout_at)}` : <span className="muted">—</span>}</td>
-          <td data-label={t("lead.followUp")} className="nowrap" style={l.follow_up_on && l.follow_up_on < today ? { color: "var(--danger)", fontWeight: 600 } : undefined}>{formatPlainDate(l.follow_up_on)}</td>
+          <td data-label={t("lead.industry")} className="m-sub muted">{t(`lead.industry.${l.industry}`)}{l.town && <span className="phone-only"> · {l.town}</span>}</td>
+          <td data-label={t("lead.town")} className="m-hide">{l.town ?? <span className="muted">—</span>}</td>
+          <td data-label={t("customer.phone")} className={l.phone ? "nowrap m-end" : "m-hide"} onClick={(e) => e.stopPropagation()}>{l.phone ? <a href={telLink(l.phone)}>{l.phone}</a> : <span className="muted">—</span>}</td>
+          <td data-label={t("lead.stage")} className="m-side"><span className={`badge ${l.stage === "won" ? "success" : l.stage === "lost" ? "" : "accent"}`}>{t(`lead.stage.${l.stage}`)}</span></td>
+          <td data-label={t("lead.lastReachout")} className={l.last_channel ? "nowrap muted m-sub" : "nowrap m-hide"}>{l.last_channel ? `${t(`reachout.channel.${l.last_channel}`)}, ${formatDay(l.last_reachout_at)}` : <span className="muted">—</span>}</td>
+          <td data-label={t("lead.followUp")} className={l.follow_up_on ? "nowrap m-sub m-follow" : "nowrap m-hide"} style={l.follow_up_on && l.follow_up_on < today ? { color: "var(--danger)", fontWeight: 600 } : undefined}><span className="phone-only">{t("lead.followUp")} </span>{formatPlainDate(l.follow_up_on)}</td>
         </tr>))}</tbody>
     </table></div>
   );

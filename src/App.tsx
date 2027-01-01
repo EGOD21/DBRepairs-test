@@ -26,6 +26,7 @@ import ReportsPage from "./pages/ReportsPage";
 import AssetPage from "./pages/AssetPage";
 import SchedulePage from "./pages/SchedulePage";
 import KnowledgePage from "./pages/KnowledgePage";
+import InstallApp from "./components/InstallApp";
 import RunningTimerChip from "./components/RunningTimerChip";
 import { SessionProvider, useSession } from "./session";
 import { ComposerProvider } from "./composer";
@@ -112,7 +113,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
     { route: { name: "dashboard" }, icon: "dashboard", label: t("nav.dashboard"), phone: true },
     { route: { name: "repairs" }, icon: "wrench", label: t("nav.repairs"), phone: true },
     { route: { name: "customers" }, icon: "users", label: t("nav.customers"), phone: true },
-    ...(teamFeatures ? [{ route: { name: "leads" } as Route, icon: "phone" as IconName, label: t("lead.title"), badge: leadsDue || undefined }] : []),
+    ...(teamFeatures ? [{ route: { name: "leads" } as Route, icon: "phone" as IconName, label: t("lead.title"), badge: leadsDue || undefined, phone: true }] : []),
     ...(teamFeatures ? [{ route: { name: "billing" } as Route, icon: "receipt" as IconName, label: t("nav.billing"), phone: true }] : []),
     ...(teamFeatures ? [{ route: { name: "schedule" } as Route, icon: "calendar" as IconName, label: t("nav.schedule") }] : []),
     ...(teamFeatures ? [{ route: { name: "knowledge" } as Route, icon: "book" as IconName, label: t("nav.knowledge") }] : []),
@@ -201,6 +202,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
                 <Icon name={link.icon} size={20} /><span>{link.label}</span>{link.badge ? <span className="badge">{link.badge}</span> : null}
               </a>
             ))}
+            <InstallApp />
           </nav>
         </div>
       )}

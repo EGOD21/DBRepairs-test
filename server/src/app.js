@@ -90,6 +90,14 @@ function replyNotFound(reply) {
   return reply.code(404).send({ error: "Not found" });
 }
 
+// Phones show about 12 letters under an icon: keep the whole words that fit.
+export const shortName = (name) => {
+  if (name.length <= 12) return name;
+  let short = "";
+  for (const word of name.trim().split(/\s+/)) { if (`${short} ${word}`.trim().length > 12) break; short = `${short} ${word}`.trim(); }
+  return short || name.slice(0, 12);
+};
+
 export function buildApp({ pool, config, logger = true, migrateDatabase }) {
   const app = Fastify({ logger, trustProxy: config.trustProxy, bodyLimit: 3_200_000 });
   let restoring = false;
@@ -568,7 +576,7 @@ export function buildApp({ pool, config, logger = true, migrateDatabase }) {
     const name = settings["office.companyName"] || "wirehead-erp";
     return reply.header("Content-Type", "application/manifest+json").header("Cache-Control", "no-cache").send(JSON.stringify({
       name,
-      short_name: name.length > 14 ? name.slice(0, 14).trim() : name,
+      short_name: shortName(name),
       description: "Repair shop manager",
       id: "/",
       start_url: "/",
