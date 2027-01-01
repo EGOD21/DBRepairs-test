@@ -156,7 +156,7 @@ export default function InvoicePage({ id }: { id: number }) {
             {isInvoice && isAdmin && doc.status !== "void" && <button type="button" onClick={() => { close(); if (window.confirm(t("billing.voidConfirm"))) void run(() => setInvoiceStatus(doc.id, "void")); }}><Icon name="x" size={16} /><span>{t("billing.void")}</span></button>}
             {doc.payments.length === 0 && (isAdmin || doc.status === "draft" || !isInvoice) && <button type="button" onClick={() => { close(); if (window.confirm(fill(t("billing.deleteConfirm"), { number: doc.number }))) void run(async () => { await deleteInvoice(doc.id); navigate({ name: "billing" }); }); }}><Icon name="trash" size={16} /><span>{t("common.delete")}</span></button>}
           </>)}</Menu>
-          {!readOnly && <button type="button" className="btn btn-primary" disabled={!dirty || busy} onClick={() => void save()}>{busy ? t("common.saving") : t("common.saveChanges")}</button>}
+          {!readOnly && <button type="button" className="btn btn-primary btn-save" disabled={!dirty || busy} onClick={() => void save()}>{busy ? t("common.saving") : t("common.saveChanges")}</button>}
         </div>
       </header>
       {notice && <div className={`alert ${notice.tone}`} role="status">{notice.text}</div>}

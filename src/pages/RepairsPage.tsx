@@ -137,20 +137,20 @@ export default function RepairsPage({ filter }: { filter?: string }) {
         {loading ? <div className="empty">{t("common.loading")}</div> : filtered.length === 0 ? (
           <div className="empty"><strong>{repairs.length ? t("repairs.noResults") : t("repairs.empty")}</strong></div>
         ) : (
-          <div className="table-wrap"><table className="responsive">
+          <div className="table-wrap"><table className="responsive rows">
             <thead><tr><th>{t("repair.number")}</th><th>{t("repair.customer")}</th><th>{t("repair.device")}</th><th>{t("repair.status")}</th><th>{t("repair.dueDate")}</th><th>{t("repair.technician")}</th><th>{t("repair.openedAt")}</th><th></th></tr></thead>
             <tbody>{filtered.map((r) => {
               const overdue = isOverdue(r);
               return (
                 <tr key={r.id} className="clickable" onClick={() => navigate({ name: "repair", id: r.id })}>
                   <td data-label={t("repair.number")} className="cell-title nowrap"><strong><a href={href({ name: "repair", id: r.id })}>{r.repair_number}</a></strong></td>
-                  <td data-label={t("repair.customer")}><div>{r.customer_name}{r.customer_company && <div className="muted" style={{ fontSize: 12 }}>{r.customer_company}</div>}</div></td>
-                  <td data-label={t("repair.device")}>{deviceLabel(r)}</td>
-                  <td data-label={t("repair.status")}><div className="title-row"><StatusBadge code={r.status_code} labelKey={r.status_label_key} /><PriorityBadge priority={r.priority} quiet />{r.parts_pending > 0 && <span className="badge warning" title={t("parts.pending")}><Icon name="package" size={12} />{r.parts_pending}</span>}{r.photo_count > 0 && <span className="badge" title={t("photos.title")}><Icon name="camera" size={12} />{r.photo_count}</span>}</div></td>
-                  <td data-label={t("repair.dueDate")} className="nowrap" style={overdue ? { color: "var(--danger)", fontWeight: 600 } : undefined}>{formatPlainDate(r.due_date)}</td>
-                  <td data-label={t("repair.technician")} className="muted">{r.technician || "—"}</td>
-                  <td data-label={t("repair.openedAt")} className="nowrap muted">{formatDbDate(r.opened_at)}</td>
-                  <td className="actions" onClick={(e) => e.stopPropagation()}>
+                  <td data-label={t("repair.customer")} className="m-sub"><div>{r.customer_name}{r.customer_company && <div className="muted" style={{ fontSize: 12 }}>{r.customer_company}</div>}</div></td>
+                  <td data-label={t("repair.device")} className="m-sub muted">{deviceLabel(r)}</td>
+                  <td data-label={t("repair.status")} className="m-side"><div className="title-row"><StatusBadge code={r.status_code} labelKey={r.status_label_key} /><PriorityBadge priority={r.priority} quiet />{r.parts_pending > 0 && <span className="badge warning" title={t("parts.pending")}><Icon name="package" size={12} />{r.parts_pending}</span>}{r.photo_count > 0 && <span className="badge" title={t("photos.title")}><Icon name="camera" size={12} />{r.photo_count}</span>}</div></td>
+                  <td data-label={t("repair.dueDate")} className={r.due_date ? "nowrap m-end" : "nowrap m-hide"} style={overdue ? { color: "var(--danger)", fontWeight: 600 } : undefined}>{formatPlainDate(r.due_date)}</td>
+                  <td data-label={t("repair.technician")} className="muted m-hide">{r.technician || "—"}</td>
+                  <td data-label={t("repair.openedAt")} className={r.due_date ? "nowrap muted m-hide" : "nowrap muted m-end"}>{formatDbDate(r.opened_at)}</td>
+                  <td className="actions m-hide" onClick={(e) => e.stopPropagation()}>
                     <div className="row-actions">
                       <a className="btn btn-sm" href={href({ name: "repair", id: r.id })}>{t("repair.open")}</a>
                       <button type="button" className="btn btn-sm btn-icon btn-danger" title={t("common.delete")} aria-label={t("common.delete")} onClick={() => setDeleting(r)}><Icon name="trash" size={15} /></button>

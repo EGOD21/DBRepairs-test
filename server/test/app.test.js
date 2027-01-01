@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildApp } from "../src/app.js";
+import { buildApp, shortName } from "../src/app.js";
 import { createSessionKey } from "../src/auth.js";
 import { hashPassword } from "../src/users.js";
 
@@ -143,4 +143,11 @@ test("photo uploads require signing in and must be real images", async (t) => {
   assert.equal(upload.statusCode, 503);
   const prune = await app.inject({ method: "POST", url: "/api/storage/prune", headers: { cookie }, payload: { target: "nothing" } });
   assert.equal(prune.statusCode, 400);
+});
+
+test("the name under the phone icon keeps whole words", () => {
+  assert.equal(shortName("WireHead Repair"), "WireHead");
+  assert.equal(shortName("Wirehead"), "Wirehead");
+  assert.equal(shortName("Joe's PC Fix"), "Joe's PC Fix");
+  assert.equal(shortName("Supercalifragilistic"), "Supercalifra");
 });

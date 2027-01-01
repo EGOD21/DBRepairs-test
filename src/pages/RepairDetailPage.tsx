@@ -231,7 +231,7 @@ export default function RepairDetailPage({ id }: { id: number }) {
             {isClosed(repair) && <button type="button" onClick={() => { close(); void comeback(); }}><Icon name="back" size={16} /><span>{t("comeback.create")}<small>{t("comeback.createHint")}</small></span></button>}
           </>)}</Menu>}
           <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}><Icon name="trash" size={16} />{t("common.delete")}</button>
-          <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!dirty || saving || !form.reported_fault.trim()}>{saving ? t("common.saving") : t("common.saveChanges")}</button>
+          <button type="button" className="btn btn-primary btn-save" onClick={() => void save()} disabled={!dirty || saving || !form.reported_fault.trim()}>{saving ? t("common.saving") : t("common.saveChanges")}</button>
         </div>
       </header>
 

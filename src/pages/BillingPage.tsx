@@ -105,17 +105,17 @@ export default function BillingPage({ tab: initialTab }: { tab?: string }) {
             <span className="count">{fill(t("billing.count"), { count: shownDocs.length })}</span>
           </div>
           {loading ? <div className="empty">{t("common.loading")}</div> : shownDocs.length === 0 ? <div className="empty"><strong>{t("billing.empty")}</strong></div> : (
-            <div className="table-wrap"><table className="responsive">
+            <div className="table-wrap"><table className="responsive rows">
               <thead><tr><th>{t("billing.number")}</th><th>{t("repair.customer")}</th><th>{t("billing.date")}</th><th>{tab === "invoices" ? t("billing.dueDate") : t("billing.validUntil")}</th><th>{t("billing.state")}</th><th className="num">{t("billing.total")}</th>{tab === "invoices" && <th className="num">{t("billing.balance")}</th>}</tr></thead>
               <tbody>{shownDocs.map((doc) => (
                 <tr key={doc.id} className="clickable" onClick={() => navigate({ name: "invoice", id: doc.id })}>
                   <td data-label={t("billing.number")} className="cell-title nowrap"><strong><a href={href({ name: "invoice", id: doc.id })}>{doc.number}</a></strong>{doc.repair_number && <span className="muted"> · {doc.repair_number}</span>}</td>
-                  <td data-label={t("repair.customer")}>{doc.customer_name}</td>
-                  <td data-label={t("billing.date")} className="nowrap">{formatPlainDate(doc.issue_date)}</td>
-                  <td data-label={tab === "invoices" ? t("billing.dueDate") : t("billing.validUntil")} className="nowrap">{formatPlainDate(doc.due_date)}</td>
-                  <td data-label={t("billing.state")}><DocStateBadge state={doc.state} /></td>
-                  <td data-label={t("billing.total")} className="num nowrap">{formatMoney(doc.total)}</td>
-                  {tab === "invoices" && <td data-label={t("billing.balance")} className="num nowrap">{["void", "draft"].includes(doc.state) ? "—" : formatMoney(doc.balance)}</td>}
+                  <td data-label={t("repair.customer")} className="m-sub">{doc.customer_name}</td>
+                  <td data-label={t("billing.date")} className="nowrap m-hide">{formatPlainDate(doc.issue_date)}</td>
+                  <td data-label={tab === "invoices" ? t("billing.dueDate") : t("billing.validUntil")} className={doc.due_date ? "nowrap muted m-sub" : "m-hide"}>{formatPlainDate(doc.due_date)}</td>
+                  <td data-label={t("billing.state")} className="m-side"><DocStateBadge state={doc.state} /></td>
+                  <td data-label={t("billing.total")} className="num nowrap m-end">{formatMoney(doc.total)}</td>
+                  {tab === "invoices" && <td data-label={t("billing.balance")} className="num nowrap m-hide">{["void", "draft"].includes(doc.state) ? "—" : formatMoney(doc.balance)}</td>}
                 </tr>
               ))}</tbody>
             </table></div>
@@ -163,16 +163,16 @@ export default function BillingPage({ tab: initialTab }: { tab?: string }) {
             <span className="count"><strong>{formatMoney(payments.reduce((sum, p) => sum + p.amount, 0))}</strong></span>
           </div>
           {loading ? <div className="empty">{t("common.loading")}</div> : payments.length === 0 ? <div className="empty"><strong>{t("billing.noPayments")}</strong></div> : (
-            <div className="table-wrap"><table className="responsive">
+            <div className="table-wrap"><table className="responsive rows">
               <thead><tr><th>{t("billing.paidOn")}</th><th>{t("billing.number")}</th><th>{t("repair.customer")}</th><th>{t("billing.method")}</th><th>{t("billing.reference")}</th><th className="num">{t("billing.amount")}</th></tr></thead>
               <tbody>{payments.map((p) => (
                 <tr key={p.id} className="clickable" onClick={() => navigate({ name: "invoice", id: p.invoice_id })}>
                   <td data-label={t("billing.paidOn")} className="cell-title nowrap"><strong>{formatPlainDate(p.paid_at)}</strong></td>
-                  <td data-label={t("billing.number")}><a href={href({ name: "invoice", id: p.invoice_id })}>{p.invoice_number}</a></td>
-                  <td data-label={t("repair.customer")}>{p.customer_name}</td>
-                  <td data-label={t("billing.method")}>{t(`billing.method.${p.method}`)}</td>
-                  <td data-label={t("billing.reference")}>{p.reference || "—"}</td>
-                  <td data-label={t("billing.amount")} className="num nowrap">{formatMoney(p.amount)}</td>
+                  <td data-label={t("billing.number")} className="m-sub"><a href={href({ name: "invoice", id: p.invoice_id })}>{p.invoice_number}</a></td>
+                  <td data-label={t("repair.customer")} className="m-sub">{p.customer_name}</td>
+                  <td data-label={t("billing.method")} className="m-end muted">{t(`billing.method.${p.method}`)}</td>
+                  <td data-label={t("billing.reference")} className="m-hide">{p.reference || "—"}</td>
+                  <td data-label={t("billing.amount")} className="num nowrap m-side">{formatMoney(p.amount)}</td>
                 </tr>
               ))}</tbody>
             </table></div>

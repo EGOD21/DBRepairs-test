@@ -9,5 +9,5 @@ export function parseDbDate(value: string): Date {
 export function formatDbDate(value: string | null | undefined): string {
   if (!value) return "—";
   const date = parseDbDate(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
 }
